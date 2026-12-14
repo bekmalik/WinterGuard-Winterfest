@@ -6,7 +6,7 @@ Citizens submit confirmed reports. Coordinators review weather-aware priority re
 
 ## For judges
 
-[Open the interactive exercise](https://winterguard.vercel.app/demo) · [Try the planner](https://winterguard.vercel.app/demo?step=3) · [Review the measurements](docs/RESULTS.md)
+[Open the interactive exercise](https://winterguard.vercel.app/demo) · [Watch the 4-minute demo](https://winterguard.vercel.app/watch) · [Try the planner](https://winterguard.vercel.app/demo?step=3) · [Review the measurements](docs/RESULTS.md)
 
 No login or setup required. Try the offline toggle, reconnect, assign a crew and close the case. Switch to the blackout and advance three hours. In the planner, compare urgent coverage and straight-line distance, then reduce the number of teams. The landing page and all three exercise panels support English, Russian and Kazakh.
 

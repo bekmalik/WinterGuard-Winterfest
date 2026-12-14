@@ -105,10 +105,15 @@ export function Experience({
                     "Қарда қалған көліктен құтқару тобына дейінгі өтініш жолын көріңіз. 96 өтініш түскенде 36 топты қайда жібересіз?",
                   )}
                 </p>
-                <Link href={"/demo" + langLink} className={primary + " mt-7"}>
-                  {choose}
-                  <ArrowRight size={18} />
-                </Link>
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <Link href={"/demo" + langLink} className={primary}>
+                    {choose}
+                    <ArrowRight size={18} />
+                  </Link>
+                  <Link href={"/watch" + langLink} className={option + " min-h-12"}>
+                    {t("Watch film", "Смотреть видео", "Бейнені көру")} · 4:25
+                  </Link>
+                </div>
                 <p className={muted + " mt-3"}>
                   {t(
                     "No password · 3 minutes · Fictional data",
