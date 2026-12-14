@@ -1,0 +1,128 @@
+/* Shared Tailwind entry (Codex-owned) + WinterGuard UI tokens (frontend-owned). */
+@import "../styles/globals.css";
+
+/* WinterGuard design tokens (docs/DESIGN_SYSTEM.md): navy surfaces, ice-blue
+   accents, red only for critical, amber for review, green for confirmed. */
+@theme {
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --color-abyss: #050a14;
+  --color-navy-950: #07101f;
+  --color-navy-900: #0b1628;
+  --color-navy-850: #0f1c33;
+  --color-navy-800: #14233e;
+  --color-navy-700: #1c2f50;
+  --color-navy-600: #2a4068;
+  --color-line: #1d2c47;
+  --color-line-strong: #2b3f63;
+
+  --color-ice-50: #eef8ff;
+  --color-ice-100: #d6efff;
+  --color-ice-200: #aee0ff;
+  --color-ice-300: #7ccbff;
+  --color-ice-400: #47b2f5;
+  --color-ice-500: #2196e0;
+
+  --color-ink: #e7eef8;
+  --color-ink-muted: #9aabc4;
+  --color-ink-faint: #91a4c0;
+
+  --color-critical: #ff5a67;
+  --color-critical-bg: #3a1220;
+  --color-high: #ff9248;
+  --color-review: #f6b941;
+  --color-review-bg: #3a2c0e;
+  --color-ok: #3fd89a;
+  --color-ok-bg: #0e3326;
+
+  --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
+  @keyframes pulse-ring {
+    0% { transform: scale(0.6); opacity: 0.7; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-navy-950);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "tnum";
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ice-300);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle grid backdrop for operational surfaces */
+.ops-grid {
+  background-image:
+    linear-gradient(to right, rgb(124 203 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(124 203 255 / 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-navy-600) transparent;
+}
+
+/* Leaflet dark chrome */
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(.55) brightness(1.08);
+}
+.leaflet-container {
+  background: var(--color-abyss);
+  font-family: var(--font-sans);
+}
+.leaflet-control-attribution {
+  background: rgb(5 10 20 / 0.75) !important;
+  color: var(--color-ink-faint) !important;
+  font-size: 10px;
+}
+.leaflet-control-attribution a {
+  color: var(--color-ice-300) !important;
+}
+.leaflet-bar a {
+  background: var(--color-navy-850) !important;
+  color: var(--color-ink) !important;
+  border-color: var(--color-line) !important;
+}
+.leaflet-tooltip.wg-tip {
+  background: var(--color-navy-850);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  font-size: 12px;
+}
+.leaflet-tooltip.wg-tip::before {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes arrive { from { opacity: .45; transform: translateY(5px) } to { opacity: 1; transform: translateY(0) } }
+.wg-appear { animation: arrive .25s ease-out; }

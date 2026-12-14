@@ -1,0 +1,659 @@
+"use client";
+import Link from "next/link";
+import { useState, useMemo } from "react";
+import {
+  ArrowRight,
+  Radio,
+  Users,
+  ChartNoAxesCombined,
+  RotateCcw,
+  Check,
+  WifiOff,
+  Zap,
+  House,
+  Wind,
+} from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
+import { WinterScene } from "./WinterScene";
+import { compare, chain, review, samples } from "./model";
+import type { Category } from "@/contracts";
+
+type T = (en: string, ru: string, kk: string) => string;
+const cats: Record<Category, [string, string, string]> = {
+  vehicle_stranded: ["Stranded vehicle", "Машина застряла", "Көлік батып қалды"],
+  blocked_road: ["Blocked road", "Дорога перекрыта", "Жол жабық"],
+  power_outage: ["Power outage", "Нет электричества", "Электр қуаты өшті"],
+  heating_outage: ["Heating failure", "Нет отопления", "Жылу жоқ"],
+  cold_exposure: ["Cold exposure", "Люди на морозе", "Адамдар аязда"],
+  other: ["Other", "Другое", "Басқа"],
+};
+const card = "min-w-0 rounded-2xl border border-line-strong bg-navy-900 p-5 md:p-7";
+const primary =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-ice-300 px-5 py-2 font-semibold text-navy-950 transition hover:bg-ice-200 disabled:opacity-40";
+const label = "text-xs font-semibold uppercase tracking-widest text-ice-300";
+const muted = "text-sm leading-relaxed text-ink-muted";
+const title = "text-2xl font-semibold tracking-tight sm:text-3xl";
+const option =
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line-strong px-3 py-2 text-sm text-ink-muted hover:text-white aria-pressed:border-ice-400 aria-pressed:bg-navy-800 aria-pressed:text-ice-200";
+const codes = ["en", "ru", "kk"];
+const flags = ["EN", "RU", "ҚАЗ"];
+
+export function Experience({
+  home = false,
+  language = 0,
+  start = 0,
+}: {
+  home?: boolean;
+  language?: number;
+  start?: number;
+}) {
+  const [lang, setLang] = useState(language);
+  const [tab, setTab] = useState(start);
+  const [key, setKey] = useState(0);
+  const t: T = (...strings) => strings[lang];
+  const stages = [
+    t("Report & respond", "От заявки до помощи", "Өтініш пен көмек"),
+    t("Power failure", "Каскад аварий", "Апаттар тізбегі"),
+    t("Compare teams", "Выбор бригад", "Топтарды салыстыру"),
+  ];
+  const choose = t("Try interactive demo", "Начать демонстрацию", "Демоны бастау");
+  const langLink = lang ? "?lang=" + codes[lang] : "";
+  return (
+    <div lang={codes[lang]} className="min-h-dvh bg-navy-950">
+      <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5">
+        <Link href="/">
+          <Logo />
+        </Link>
+        <div className="flex items-center gap-3 sm:gap-6">
+          <div
+            className="flex rounded-lg border border-line-strong p-1"
+            aria-label={t("Language", "Язык", "Тіл")}
+          >
+            {flags.map((f, i) => (
+              <button
+                key={f}
+                className="rounded-md px-2 py-1 text-xs font-semibold text-ink-muted aria-pressed:bg-navy-700 aria-pressed:text-white"
+                aria-pressed={lang === i}
+                onClick={() => setLang(i)}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+          <Link href="/signin" className="text-sm text-ice-200 hover:underline">
+            {t("Sign in", "Войти", "Кіру")}
+          </Link>
+        </div>
+      </header>
+      <main className="ops-grid border-y border-line">
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:py-10">
+          {home ? (
+            <div className="grid items-center gap-9 lg:grid-cols-2 lg:py-10">
+              <div>
+                <p className={label}>Hackstead · Winterfest 2026</p>
+                <h1 className="mt-4 text-4xl font-semibold leading-[1.04] tracking-tight sm:text-6xl">
+                  {t("A winter storm.", "Метель.", "Боран.")}
+                  <br />
+                  <span className="text-ice-300">
+                    {t("Who gets help first?", "Кому помочь первым?", "Кімге алдымен көмектесеміз?")}
+                  </span>
+                </h1>
+                <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-muted">
+                  {t(
+                    "Follow one report from a snowbound car to a field crew. Then decide where 36 teams should go when 96 calls arrive.",
+                    "Проследите путь заявки от застрявшей машины до бригады. Затем решите, куда направить 36 бригад, когда поступило 96 заявок.",
+                    "Қарда қалған көліктен құтқару тобына дейінгі өтініш жолын көріңіз. 96 өтініш түскенде 36 топты қайда жібересіз?",
+                  )}
+                </p>
+                <Link href={"/demo" + langLink} className={primary + " mt-7"}>
+                  {choose}
+                  <ArrowRight size={18} />
+                </Link>
+                <p className={muted + " mt-3"}>
+                  {t(
+                    "No password · 3 minutes · Fictional data",
+                    "Без пароля · 3 минуты · Вымышленные данные",
+                    "Құпиясөзсіз · 3 минут · Ойдан алынған деректер",
+                  )}
+                </p>
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-line-strong bg-navy-900">
+                <WinterScene />
+                <div className="flex flex-wrap justify-between gap-3 p-5 text-sm">
+                  <span className="flex items-center gap-2">
+                    <Radio className="text-ice-300" size={17} />
+                    {t(
+                      "North district exercise",
+                      "Учения в северном районе",
+                      "Солтүстік аудандағы оқу-жаттығу",
+                    )}
+                  </span>
+                  <span className="font-mono text-ice-200">−18 °C</span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <h1 className="flex items-center gap-2 text-sm font-semibold text-ice-200">
+                  <span className="size-2 rounded-full bg-ice-300" />
+                  {t(
+                    "Interactive demo · Synthetic data",
+                    "Демонстрация · Учебные данные",
+                    "Демо · Оқу деректері",
+                  )}
+                </h1>
+                <button
+                  className="flex items-center gap-2 text-sm text-ink-muted hover:text-white"
+                  onClick={() => {
+                    setKey(key + 1);
+                    setTab(0);
+                  }}
+                >
+                  <RotateCcw size={14} />
+                  {t("Reset demo", "Сбросить", "Қайта бастау")}
+                </button>
+              </div>
+            </>
+          )}
+          <nav className="grid gap-2 sm:grid-cols-3">
+            {stages.map((stage, i) => {
+              const Icon = [Users, Zap, ChartNoAxesCombined][i];
+              const content = (
+                <>
+                  <Icon size={18} />
+                  <span>
+                    {i + 1} · {stage}
+                  </span>
+                </>
+              );
+              return home ? (
+                <Link
+                  key={i}
+                  href={"/demo?lang=" + codes[lang] + "&step=" + (i + 1)}
+                  className={option + " bg-navy-900 sm:py-5"}
+                >
+                  {content}
+                </Link>
+              ) : (
+                <button
+                  key={i}
+                  className={option + " bg-navy-900"}
+                  aria-pressed={tab === i}
+                  onClick={() => setTab(i)}
+                >
+                  {content}
+                </button>
+              );
+            })}
+          </nav>
+          {!home && (
+            <div key={key} className="mt-5">
+              <section hidden={tab !== 0}>
+                <Response t={t} lang={lang} next={() => setTab(1)} />
+              </section>
+              <section hidden={tab !== 1}>
+                <Cascade t={t} next={() => setTab(2)} />
+              </section>
+              <section hidden={tab !== 2}>
+                <Planner t={t} />
+              </section>
+            </div>
+          )}
+        </div>
+      </main>
+      <footer className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-4 py-6 text-xs text-ink-muted">
+        <span>
+          {t(
+            "Training prototype only. No emergency service receives these reports.",
+            "Учебный прототип. Заявки не поступают в экстренные службы.",
+            "Оқу прототипі. Өтініштер жедел қызметтерге жіберілмейді.",
+          )}
+        </span>
+        <Link href="/command" className="text-ice-300 hover:underline">
+          {t("Team workspace · Sign in", "Рабочий кабинет · Вход", "Топ кабинеті · Кіру")} →
+        </Link>
+      </footer>
+    </div>
+  );
+}
+
+function NextStep({ go, text }: { go: () => void; text: string }) {
+  return (
+    <button className={primary + " mt-5"} onClick={go}>
+      {text}
+      <ArrowRight size={17} />
+    </button>
+  );
+}
+
+function Response({ t, lang, next }: { t: T; lang: number; next: () => void }) {
+  const [custom, setCustom] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
+  const [offline, setOffline] = useState(false);
+  const [hours, setHours] = useState(2);
+  const [checked, setChecked] = useState(false);
+  const message = custom ?? samples[lang];
+  const { parsed, assessment, base, teams } = useMemo(() => review(message, hours), [message, hours]);
+  const roles = [
+    t("Citizen", "Житель", "Тұрғын"),
+    t("Coordinator", "Координатор", "Үйлестіруші"),
+    t("Responder", "Исполнитель", "Орындаушы"),
+  ];
+  const states = [
+    t("Review the report", "Проверьте заявку", "Өтінішті тексеріңіз"),
+    t("Not sent · offline", "Не отправлено · нет сети", "Желі жоқ · жіберілмеді"),
+    t("Review priority", "Проверьте приоритет", "Басымдықты тексеріңіз"),
+    t("Crew assigned", "Бригада назначена", "Топ тағайындалды"),
+    t("Task accepted", "Задача принята", "Тапсырма қабылданды"),
+    t("On scene", "На месте", "Оқиға орнында"),
+    t("Resolved · citizen updated", "Закрыто · житель уведомлён", "Аяқталды · тұрғынға хабар берілді"),
+  ];
+  const actions = [
+    t("Send demo report", "Отправить учебную заявку", "Оқу өтінішін жіберу"),
+    t("Reconnect & deliver", "Восстановить связь", "Қайта қосып, жіберу"),
+    t("Confirm crew", "Назначить бригаду", "Топты растау"),
+    t("Accept task", "Принять задачу", "Тапсырманы қабылдау"),
+    t("Start on scene", "Начать на месте", "Жұмысты бастау"),
+    t("Mark resolved", "Завершить", "Аяқтау"),
+  ];
+  const role = step <= 1 || step === 6 ? 0 : step === 2 ? 1 : 2;
+  const people = parsed.peopleCount ?? "—";
+  const injury =
+    parsed.injured === null ? "—" : parsed.injured ? t("Yes", "Да", "Иә") : t("No", "Нет", "Жоқ");
+  const team = teams[0]?.name.split(" ").pop();
+  const valid = !!team && !parsed.clarify?.length && message.trim().length >= 5;
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_1fr]">
+      <div className={card}>
+        <p className={label}>{roles[role]} · WG-014</p>
+        <h2 key={step} className={title + " wg-appear mt-2"} aria-live="polite">
+          {states[step]}
+        </h2>
+        {step === 0 ? (
+          <>
+            <label className={muted + " mt-4 block"}>
+              {t(
+                "Edit this fictional example. Local rules suggest facts as you type.",
+                "Измените вымышленный пример. Правила на устройстве выделяют факты.",
+                "Ойдан алынған мысалды өзгертіңіз. Құрылғыдағы ережелер деректерді анықтайды.",
+              )}
+              <textarea
+                className="mt-2 block w-full resize-none rounded-lg border border-line-strong bg-navy-950 p-3 text-base text-ink"
+                rows={2}
+                maxLength={500}
+                value={message}
+                onChange={(e) => {
+                  setCustom(e.target.value);
+                  setChecked(false);
+                }}
+              />
+            </label>
+            <button
+              className="text-xs text-ice-300 underline"
+              onClick={() => {
+                setCustom(null);
+                setChecked(false);
+              }}
+            >
+              {t("Restore example", "Вернуть пример", "Мысалды қалпына келтіру")}
+            </button>
+          </>
+        ) : (
+          <p className="my-4 wrap-anywhere rounded-lg bg-navy-950 p-3">{message}</p>
+        )}
+        <dl className="my-5 grid grid-cols-3 gap-2 text-sm">
+          {[
+            [t("Type", "Тип", "Түрі"), t(...cats[parsed.category])],
+            [t("People", "Людей", "Адам саны"), people],
+            [t("Injuries", "Травмы", "Жарақат"), injury],
+          ].map(([k, v]) => (
+            <div key={k}>
+              <dt className={muted}>{k}</dt>
+              <dd className="font-semibold">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        {step === 0 && (
+          <>
+            {!valid ? (
+              <p className="mb-3 text-sm text-review">
+                {t(
+                  "Check the incident type and any conflicting facts, or restore the example.",
+                  "Опишите одно понятное событие или верните пример.",
+                  "Бір оқиғаны нақты сипаттаңыз немесе мысалды қалпына келтіріңіз.",
+                )}
+              </p>
+            ) : null}
+            <label className="flex items-center gap-3 text-sm">
+              <input
+                className="size-4"
+                type="checkbox"
+                checked={checked}
+                onChange={(e) => setChecked(e.target.checked)}
+              />
+              {t(
+                "I confirm the facts and location at North Bridge.",
+                "Подтверждаю данные и место у Северного моста.",
+                "Деректерді және Солтүстік көпір маңындағы орынды растаймын.",
+              )}
+            </label>
+            <button className={option + " my-4"} aria-pressed={offline} onClick={() => setOffline(!offline)}>
+              <WifiOff size={16} />
+              {t("Simulate signal loss", "Имитировать потерю сети", "Байланыс үзілуін көрсету")}{" "}
+              {offline && <Check size={15} />}
+            </button>
+          </>
+        )}
+        {step === 1 && (
+          <p className="mb-4 text-review">
+            {t(
+              "One item waiting in this tab. No coordinator has received it.",
+              "Одна заявка ждёт в этой вкладке. Координатор ещё не получил её.",
+              "Бұл қойындыда бір өтініш күтіп тұр. Үйлестіруші оны әлі алған жоқ.",
+            )}
+          </p>
+        )}
+        {step >= 2 && step < 6 && (
+          <p className="mb-4 rounded-lg bg-navy-800 p-3 text-sm text-ice-200">
+            {t("Eligible professional crew", "Подходящая профессиональная бригада", "Сәйкес кәсіби топ")} · 0
+            {team} · {t("North Bridge", "Северный мост", "Солтүстік көпір")}
+          </p>
+        )}
+        {step < 6 ? (
+          <button
+            className={primary + " w-full"}
+            disabled={step === 0 && (!checked || !valid)}
+            onClick={() => {
+              if (step === 0) setCustom(message);
+              setStep(step === 0 && !offline ? 2 : step + 1);
+            }}
+          >
+            {actions[step]}
+            <ArrowRight size={17} />
+          </button>
+        ) : (
+          <>
+            <p className="text-ok">
+              {t(
+                "The coordinator confirmed the assignment. The crew closed the report.",
+                "Назначение подтвердил координатор. Бригада закрыла заявку.",
+                "Үйлестіруші топты растады. Топ өтінішті жапты.",
+              )}
+            </p>
+            <NextStep
+              go={next}
+              text={t("Explore a blackout", "Изучить отключение света", "Қуаттың өшуін зерттеу")}
+            />
+          </>
+        )}
+      </div>
+      <div className={card}>
+        <div className="mb-4 flex flex-wrap gap-3 text-sm">
+          {roles.map((name, i) => (
+            <span key={i} className={i === role ? "font-semibold text-ice-200" : "text-ink-muted"}>
+              {i + 1}. {name}
+            </span>
+          ))}
+        </div>
+        {step < 2 ? (
+          <div className="overflow-hidden rounded-xl">
+            <WinterScene />
+          </div>
+        ) : (
+          <>
+            <p className={label}>{t("Review priority", "Приоритет проверки", "Тексеру басымдығы")}</p>
+            <div className="mt-2 flex items-end justify-between">
+              <strong className="text-5xl text-ice-200">
+                {assessment.score}
+                <span className="text-lg text-ink-muted"> / 100</span>
+              </strong>
+              <span className="text-sm">−18 °C · 44 {t("km/h", "км/ч", "км/сағ")}</span>
+            </div>
+            <div className="my-4 h-2 rounded-lg bg-navy-700">
+              <div
+                className="h-full rounded-lg bg-ice-300 transition-all"
+                style={{ width: assessment.score + "%" }}
+              />
+            </div>
+            <p className={muted}>
+              {t("Incident and reported facts", "Событие и факты", "Оқиға мен деректер")} +{base} ·{" "}
+              {t("Weather", "Погода", "Ауа райы")} +20 · {t("Wait", "Ожидание", "Күту")} +{hours * 3}
+            </p>
+            <label className="my-4 block text-sm">
+              {t("Wait", "Ожидание", "Күту")} · {hours} {t("h", "ч", "сағ")}
+              <input
+                disabled={step !== 2}
+                type="range"
+                min={0}
+                max={5}
+                value={hours}
+                onChange={(e) => setHours(+e.target.value)}
+                className="mt-3 w-full accent-ice-300"
+              />
+            </label>
+            <p className={muted}>
+              {t(
+                "Training rules help a person review cases. This score has no medical meaning.",
+                "Учебные правила помогают выбрать порядок проверки. Баллы не имеют медицинского значения.",
+                "Ережелер тексеру ретін таңдауға көмектеседі. Ұпайдың медициналық мәні жоқ.",
+              )}
+            </p>
+          </>
+        )}
+        <p className="mt-5 border-t border-line pt-4 text-sm text-ink-muted">
+          {t(
+            "Each action switches roles. This exercise stays in this tab and resets on reload.",
+            "Роли меняются после действий. Учения идут в этой вкладке и сбрасываются при перезагрузке.",
+            "Әр әрекет рөлді ауыстырады. Жаттығу осы қойындыда өтеді және бет жаңарса өшеді.",
+          )}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Cascade({ t, next }: { t: T; next: () => void }) {
+  const [outage, setOutage] = useState(false);
+  const [hours, setHours] = useState(0);
+  const { incidents, links } = chain(hours, outage);
+  const stages = [
+    t("Power outage", "Сбой электросети", "Қуат өшті"),
+    t("Heating failure", "Нет отопления", "Жылу жоқ"),
+    t("Cold exposure", "Люди на морозе", "Адамдар аязда"),
+  ];
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className={card}>
+        <p className={label}>−22 °C · {t("North district", "Северный район", "Солтүстік аудан")}</p>
+        <h2 className={title + " my-3"}>
+          {t("One outage, three reports", "Одна авария, три заявки", "Бір апат, үш өтініш")}
+        </h2>
+        <div className="my-4 overflow-hidden rounded-xl">
+          <WinterScene outage={outage} />
+        </div>
+        <button
+          className={primary + " w-full"}
+          onClick={() => {
+            setOutage(!outage);
+            setHours(0);
+          }}
+        >
+          <Zap size={16} />
+          {outage
+            ? t("Reset district", "Сбросить сценарий", "Ауданды қалпына келтіру")
+            : t("Cut power", "Отключить электричество", "Электр қуатын өшіру")}
+        </button>
+      </div>
+      <div className={card}>
+        <p className={label}>{t("Time since outage", "Время с аварии", "Апаттан кейінгі уақыт")}</p>
+        <div className="mt-3 flex gap-2">
+          {[0, 1, 3, 8].map((h) => (
+            <button
+              key={h}
+              className={option + " flex-1 disabled:opacity-40"}
+              disabled={!outage}
+              aria-pressed={outage && hours === h}
+              onClick={() => setHours(h)}
+            >
+              +{h} {t("h", "ч", "сағ")}
+            </button>
+          ))}
+        </div>
+        <ol className="my-5 space-y-2">
+          {stages.map((s, i) => {
+            const Icon = [Zap, House, Wind][i];
+            const incident = incidents[i];
+            return (
+              <li
+                key={i}
+                className={
+                  "flex items-center gap-3 rounded-xl border p-4 " +
+                  (incident ? "wg-appear border-ice-400 bg-navy-800" : "border-line text-ink-faint")
+                }
+              >
+                <Icon size={18} />
+                <span className="flex-1">{s}</span>
+                <strong>{incident ? incident.riskScore + " / 100" : "—"}</strong>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="font-semibold text-ice-200" aria-live="polite">
+          {t("Suggested links", "Возможные связи", "Ықтимал байланыстар")} · {links.length}
+        </p>
+        <p className={muted + " mt-1"}>
+          {t(
+            "Advance time to reveal reports. Scores show review priority. Nearby events in sequence can suggest a link. Only a coordinator can confirm it.",
+            "Продвигайте время, чтобы увидеть заявки. Баллы показывают приоритет проверки. Соседние события могут быть связаны. Связь подтверждает координатор.",
+            "Уақытты өзгертіп өтініштерді көріңіз. Ұпай тексеру басымдығын көрсетеді. Жақын оқиғалар арасындағы байланысты үйлестіруші растайды.",
+          )}
+        </p>
+        <NextStep go={next} text={t("Compare plans", "Сравнить планы", "Жоспарларды салыстыру")} />
+      </div>
+    </div>
+  );
+}
+
+function Planner({ t }: { t: T }) {
+  const [count, setCount] = useState(36);
+  const [hours, setHours] = useState(12);
+  const { incidents, recommended, nearest } = useMemo(() => compare(hours, count), [hours, count]);
+  const urgent = incidents.filter((i) => i.assessment?.priority === "urgent").length;
+  const diff = recommended.knownDistanceKm - nearest.knownDistanceKm;
+  const gain = recommended.urgentCovered - nearest.urgentCovered;
+  return (
+    <div className={card}>
+      <div className="grid items-center gap-6 md:grid-cols-[1.4fr_1fr]">
+        <div>
+          <p className={label}>{t("Blizzard · 96 reports", "Метель · 96 заявок", "Боран · 96 өтініш")}</p>
+          <h2 className={title + " my-2"}>
+            {t(
+              "Which plan covers more urgent cases?",
+              "Как охватить больше срочных заявок?",
+              "Қай жоспар көбірек шұғыл өтінішті қамтиды?",
+            )}
+          </h2>
+          <p className={muted}>
+            {t(
+              "Both plans use the same eligibility rules. Change the team count or the clock to run the comparison again.",
+              "Оба плана соблюдают одинаковые ограничения. Измените число бригад или время для нового расчёта.",
+              "Екі жоспардың шектеулері бірдей. Қайта есептеу үшін топ санын не уақытты өзгертіңіз.",
+            )}
+          </p>
+        </div>
+        <div className="grid gap-4 rounded-xl bg-navy-950 p-4 text-sm">
+          {(
+            [
+              [t("Teams", "Бригады", "Топтар"), count, 3, 48, 3, setCount],
+              [t("Hours elapsed", "Часов прошло", "Өткен сағат"), hours, 0, 48, 1, setHours],
+            ] as const
+          ).map(([name, v, min, max, step, change]) => (
+            <label key={name}>
+              {name} <b className="float-right text-ice-200">{v}</b>
+              <input
+                className="mt-2 block w-full accent-ice-300"
+                type="range"
+                min={min}
+                max={max}
+                step={step}
+                value={v}
+                onChange={(e) => change(+e.target.value)}
+              />
+            </label>
+          ))}
+        </div>
+      </div>
+      <div className="my-5 grid gap-4 md:grid-cols-2">
+        {[nearest, recommended].map((plan, i) => {
+          const selected = new Set(plan.pairs.map((p) => p.incidentId));
+          return (
+            <article key={i} className="rounded-xl border border-line-strong p-4">
+              <h3 className="font-semibold">
+                {i
+                  ? "WinterGuard"
+                  : t("Nearest eligible pair first", "Сначала ближайшая пара", "Алдымен ең жақын жұп")}
+              </h3>
+              <p className="my-3 text-sm">
+                <b className="mr-2 text-3xl text-ice-200">
+                  {plan.urgentCovered} / {urgent}
+                </b>
+                {t("urgent covered", "срочных охвачено", "шұғыл өтініш қамтылды")}
+              </p>
+              <div aria-hidden className="mb-3 grid grid-cols-12 gap-1">
+                {incidents.map((r) => (
+                  <span
+                    key={r.id}
+                    className={
+                      "h-3 rounded-sm " +
+                      (selected.has(r.id)
+                        ? r.assessment?.priority === "urgent"
+                          ? "bg-ok"
+                          : "bg-ice-300"
+                        : r.assessment?.priority === "urgent"
+                          ? "border border-review"
+                          : "bg-navy-700")
+                    }
+                  />
+                ))}
+              </div>
+              <p className={muted}>
+                {plan.covered} / 96 · {plan.knownDistanceKm.toFixed(2)}{" "}
+                {t("km in straight lines", "км по прямой", "км түзу сызықпен")}
+              </p>
+            </article>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap gap-4 text-xs text-ink-muted">
+        {[
+          t("Covered", "Охвачено", "Қамтылды"),
+          t("Urgent covered", "Срочная охвачена", "Шұғыл қамтылды"),
+          t("Urgent waiting", "Срочная ждёт", "Шұғыл күтуде"),
+          t("Waiting", "Ожидает", "Күтуде"),
+        ].map((s, i) => (
+          <span key={i} className="flex items-center gap-2">
+            <span
+              className={
+                "size-3 rounded-sm " + ["bg-ice-300", "bg-ok", "border border-review", "bg-navy-700"][i]
+              }
+            />
+            {s}
+          </span>
+        ))}
+      </div>
+      <p className="my-3 text-lg font-semibold text-ice-200" aria-live="polite">
+        Δ {t("urgent coverage", "срочных охвачено", "шұғыл қамтылғаны")} {gain > 0 ? "+" : ""}
+        {gain} · Δ {diff > 0 ? "+" : ""}
+        {diff.toFixed(2)} {t("km", "км", "км")}
+      </p>
+      <p className={muted}>
+        {t(
+          "WinterGuard weighs priority, waiting time and distance across all eligible pairs. Each block represents one simulated report. Results depend on this scenario and do not predict real response times.",
+          "WinterGuard учитывает приоритет, ожидание и расстояние для всех допустимых пар. Один блок обозначает одну учебную заявку. Результат зависит от сценария и не предсказывает реальное время прибытия.",
+          "WinterGuard әр жұптың басымдығын, күту уақытын және қашықтығын ескереді. Әр ұяшық бір оқу өтінішін білдіреді. Нәтиже сценарийге тәуелді, нақты келу уақытын болжамайды.",
+        )}
+      </p>
+    </div>
+  );
+}
