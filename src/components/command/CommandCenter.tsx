@@ -1,4 +1,5 @@
 "use client";
+import { useText } from "@/components/ui/language";
 import dynamic from "next/dynamic";
 import { Flame, GitBranch, Layers, ListOrdered, Map as MapIcon, Radar } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -21,10 +22,11 @@ const IncidentMap = dynamic(() => import("@/components/map/IncidentMap").then((m
 });
 
 function Clock({ now }: { now: number | null }) {
+  const tr = useText();
   if (now === null) return null;
   const d = new Date(now);
   return (
-    <span className="hidden font-mono text-xs text-ink-muted lg:inline" aria-label="Local time">
+    <span className="hidden font-mono text-xs text-ink-muted lg:inline" aria-label={tr("Local time")}>
       {d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
     </span>
   );
@@ -39,6 +41,7 @@ export function CommandCenter() {
 }
 
 function CommandCenterInner() {
+  const tr = useText();
   const incidents = useIncidents();
   const resources = useResources();
   const now = useNow(15_000);
@@ -89,9 +92,9 @@ function CommandCenterInner() {
     <div className="relative h-full min-h-[320px] ops-grid">
       <IncidentMap className="absolute inset-0" incidents={list} selectedId={selectedId} onSelect={setSelectedId} links={links} layers={layers} />
       <fieldset className="absolute right-3 top-3 z-[500] rounded-md border border-line bg-navy-950/90 p-2 text-xs backdrop-blur">
-        <legend className="sr-only">Map layers</legend>
+        <legend className="sr-only">{tr("Map layers")}</legend>
         <p className="mb-1 flex items-center gap-1 px-1 text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
-          <Layers aria-hidden className="size-3" /> Layers
+          <Layers aria-hidden className="size-3" /> {tr("Layers")}
         </p>
         {(
           [
@@ -102,7 +105,7 @@ function CommandCenterInner() {
         ).map(([k, label, Icon]) => (
           <label key={k} className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-ink hover:bg-navy-800">
             <input type="checkbox" className="accent-ice-300" checked={layers[k]} onChange={(e) => setLayers({ ...layers, [k]: e.target.checked })} />
-            <Icon aria-hidden className="size-3 text-ink-muted" /> {label}
+            <Icon aria-hidden className="size-3 text-ink-muted" /> {tr(label)}
           </label>
         ))}
       </fieldset>
@@ -114,11 +117,11 @@ function CommandCenterInner() {
           ["#7ccbff", "Low <25"],
         ].map(([c, l]) => (
           <span key={l} className="flex items-center gap-1">
-            <span className="size-2 rounded-full" style={{ background: c }} /> {l}
+            <span className="size-2 rounded-full" style={{ background: c }} /> {tr(l)}
           </span>
         ))}
         <span className="flex items-center gap-1">
-          <span className="size-2 rounded-[2px] bg-review" /> Needs review
+          <span className="size-2 rounded-[2px] bg-review" /> {tr("Needs review")}
         </span>
       </div>
     </div>
@@ -154,11 +157,11 @@ function CommandCenterInner() {
       /* Desktop: queue | map | detail */
       <div className="grid min-h-0 flex-1 grid-cols-[340px_1fr_400px]">
         <Panel
-          title="Incident queue"
+          title={tr("Incident queue")}
           actions={
             <span className="flex items-center gap-1 text-[10px] text-ink-faint">
               <Kbd>j</Kbd>
-              <Kbd>k</Kbd> navigate
+              <Kbd>k</Kbd> {tr("navigate")}
             </span>
           }
           className="border-y-0 border-l-0"
@@ -166,7 +169,7 @@ function CommandCenterInner() {
           {queue}
         </Panel>
         {mapEl}
-        <Panel title={selected ? undefined : "Decision support"} className="border-y-0 border-r-0" bodyClassName="scroll-thin overflow-y-auto">
+        <Panel title={selected ? undefined : tr("Decision support")} className="border-y-0 border-r-0" bodyClassName="scroll-thin overflow-y-auto">
           {detail ?? (
             <LinksPanel
               intel={intel.data}
@@ -196,13 +199,13 @@ function CommandCenterInner() {
               onClick={() => setMobileTab(k)}
               className={cx("flex flex-1 items-center justify-center gap-1.5 py-2.5 text-sm", mobileTab === k ? "border-b-2 border-ice-300 text-ink" : "text-ink-muted")}
             >
-              <Icon aria-hidden className="size-4" /> {l}
+              <Icon aria-hidden className="size-4" /> {tr(l)}
             </button>
           ))}
         </div>
         <div className="relative min-h-0 flex-1">{mobileTab === "queue" ? <div className="h-full">{queue}</div> : mapEl}</div>
         {detail && (
-          <div className="fixed inset-0 z-[1200] flex flex-col bg-navy-900" role="dialog" aria-modal="true" aria-label="Incident details">
+          <div className="fixed inset-0 z-[1200] flex flex-col bg-navy-900" role="dialog" aria-modal="true" aria-label={tr("Incident details")}>
             {detail}
           </div>
         )}

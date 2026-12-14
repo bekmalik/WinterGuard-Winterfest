@@ -1,4 +1,5 @@
 "use client";
+import { useText } from "@/components/ui/language";
 import { useState, useSyncExternalStore } from "react";
 import { z } from "zod";
 import { category, facts } from "@/contracts";
@@ -19,6 +20,7 @@ export function forget(key:string, description?:string) {
   } catch { /* Storage may be disabled. */ }
 }
 export function LocalDraft({storageKey,value,restore}:{storageKey:string;value:Draft;restore:(v:Draft)=>void}) {
+  const tr = useText();
   const [message,setMessage]=useState("");
   const raw=useSyncExternalStore(subscribe,()=>{try{return localStorage.getItem(storageKey);}catch{return null;}},()=>null);
   const save=()=>{
@@ -36,10 +38,10 @@ export function LocalDraft({storageKey,value,restore}:{storageKey:string;value:D
   };
   return <div className="space-y-1">
     <div className="flex flex-wrap gap-1">
-      <Button type="button" size="sm" variant="secondary" disabled={!value.description.trim()} onClick={save}>Save draft</Button>
-      {raw && <><Button type="button" size="sm" variant="secondary" onClick={resume}>Restore draft</Button>
-        <Button type="button" size="sm" variant="ghost" onClick={()=>{forget(storageKey);setMessage("Draft removed.");}}>Discard draft</Button></>}
+      <Button type="button" size="sm" variant="secondary" disabled={!value.description.trim()} onClick={save}>{tr("Save draft")}</Button>
+      {raw && <><Button type="button" size="sm" variant="secondary" onClick={resume}>{tr("Restore draft")}</Button>
+        <Button type="button" size="sm" variant="ghost" onClick={()=>{forget(storageKey);setMessage("Draft removed.");}}>{tr("Discard draft")}</Button></>}
     </div>
-    <p className="text-xs text-ink-muted" role="status">{message || (raw?"Saved on this device · not sent":"Drafts stay in this browser without coordinates.")}</p>
+    <p className="text-xs text-ink-muted" role="status">{tr(message) || (raw?tr("Saved on this device · not sent"):tr("Drafts stay in this browser without coordinates."))}</p>
   </div>;
 }

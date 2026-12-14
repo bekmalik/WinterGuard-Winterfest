@@ -1,4 +1,5 @@
 "use client";
+import { useText } from "@/components/ui/language";
 import { CheckCircle2, Eye, MapPinOff } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { IncidentView } from "@/client";
@@ -30,6 +31,7 @@ export function IncidentQueue({
   onSelect: (id: string) => void;
   now: number | null;
 }) {
+  const tr = useText();
   const [filter, setFilter] = useState<QueueFilter>("active");
   const listRef = useRef<HTMLUListElement>(null);
 
@@ -75,7 +77,7 @@ export function IncidentQueue({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div role="tablist" aria-label="Filter incidents" className="flex shrink-0 gap-1 border-b border-line p-2">
+      <div role="tablist" aria-label={tr("Filter incidents")} className="flex shrink-0 gap-1 border-b border-line p-2">
         {FILTERS.map((f) => (
           <button
             key={f.id}
@@ -87,7 +89,7 @@ export function IncidentQueue({
               filter === f.id ? "bg-navy-700 text-ink" : "text-ink-muted hover:bg-navy-800 hover:text-ink",
             )}
           >
-            {f.label}
+            {tr(f.label)}
             <span className={cx("tabular rounded px-1 font-mono text-[10px]", f.id === "review" && counts.review ? "bg-review/20 text-review" : "bg-navy-800 text-ink-faint")}>
               {counts[f.id]}
             </span>
@@ -95,9 +97,9 @@ export function IncidentQueue({
         ))}
       </div>
       {rows.length === 0 ? (
-        <EmptyState icon={CheckCircle2} title="Nothing here" body={filter === "review" ? "No incidents waiting for human review." : "No incidents match this filter."} />
+        <EmptyState icon={CheckCircle2} title={tr("Nothing here")} body={filter === "review" ? tr("No incidents waiting for human review.") : tr("No incidents match this filter.")} />
       ) : (
-        <ul ref={listRef} className="scroll-thin min-h-0 flex-1 overflow-y-auto" aria-label="Incident queue, highest priority first">
+        <ul ref={listRef} className="scroll-thin min-h-0 flex-1 overflow-y-auto" aria-label={tr("Incident queue, highest priority first")}>
           {rows.map((i) => {
             const M = CATEGORY[i.category];
             const sel = i.id === selectedId;
@@ -117,7 +119,7 @@ export function IncidentQueue({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <M.icon aria-hidden className="size-3.5 shrink-0 text-ice-300" />
-                      <span className="truncate text-sm font-medium text-ink">{M.short}</span>
+                      <span className="truncate text-sm font-medium text-ink">{tr(M.short)}</span>
                       <span className="font-mono text-[10px] text-ink-faint">#{shortId(i.id)}</span>
                     </div>
                     <p className="mt-0.5 line-clamp-1 text-xs text-ink-muted">{i.description}</p>
@@ -125,15 +127,15 @@ export function IncidentQueue({
                       <StatusPill status={i.status} />
                       {i.needsReview && isActive(i.status) && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase text-review">
-                          <Eye aria-hidden className="size-3" /> Review
+                          <Eye aria-hidden className="size-3" /> {tr("Review")}
                         </span>
                       )}
                       {i.latitude === null && (
                         <span className="inline-flex items-center gap-1 text-[10px] text-ink-faint">
-                          <MapPinOff aria-hidden className="size-3" /> No location
+                          <MapPinOff aria-hidden className="size-3" /> {tr("No location")}
                         </span>
                       )}
-                      <span className="ml-auto text-[10px] text-ink-faint">{timeAgo(i.createdAt, now)}</span>
+                      <span className="ml-auto text-[10px] text-ink-faint">{tr(timeAgo(i.createdAt, now))}</span>
                     </div>
                   </div>
                 </button>

@@ -1,4 +1,5 @@
 "use client";
+import { useText } from "@/components/ui/language";
 import { CheckCircle2, Eye, HandHeart, Sparkles, Truck, UserCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { getClient, type IncidentView, type Optimization, type Resource } from "@/client";
@@ -20,6 +21,7 @@ export function AssignPanel({
   optimization: Optimization | null | undefined;
   onDone: () => void;
 }) {
+  const tr = useText();
   const [choice, setChoice] = useState<string | null>(null);
   // onDone runs after success and failure: a 409 means someone else acted, so refetch.
   const assign = useAction((rid: string) => getClient().assign(incident.id, rid), onDone);
@@ -46,9 +48,9 @@ export function AssignPanel({
   if (incident.status === "submitted") {
     return (
       <div className="space-y-2 rounded-md bg-navy-850 p-3">
-        <p className="text-sm text-ink-muted">Review the priority and report first. Assigning is a separate decision once the incident is under review.</p>
+        <p className="text-sm text-ink-muted">{tr("Review the priority and report first. Assigning is a separate decision once the incident is under review.")}</p>
         <Button size="sm" variant="secondary" icon={Eye} loading={review.pending} onClick={() => void review.run()}>
-          Start review
+          {tr("Start review")}
         </Button>
         {review.error && <ErrorState message={review.error} />}
       </div>
@@ -60,11 +62,11 @@ export function AssignPanel({
         <UserCheck aria-hidden className="size-4 text-ok" />
         {incident.assignedResourceId ? (
           <span>
-            Assigned to <strong className="font-semibold">{assigned?.name ?? "a team"}</strong>
-            {assigned?.type === "volunteer" && <span className="text-ink-muted"> (volunteer)</span>}
+            {tr("Assigned to")} <strong className="font-semibold">{assigned?.name ?? "a team"}</strong>
+            {assigned?.type === "volunteer" && <span className="text-ink-muted"> {tr("(volunteer)")}</span>}
           </span>
         ) : (
-          <span className="text-ink-muted">No assignment.</span>
+          <span className="text-ink-muted">{tr("No assignment.")}</span>
         )}
       </div>
     );
@@ -74,7 +76,7 @@ export function AssignPanel({
 
   return (
     <div className="space-y-2">
-      <ul className="space-y-1" role="radiogroup" aria-label="Choose a resource">
+      <ul className="space-y-1" role="radiogroup" aria-label={tr("Choose a resource")}>
         {ranked.map(({ r, e }) => {
           const isRec = r.id === recommended?.resourceId;
           return (
@@ -100,7 +102,7 @@ export function AssignPanel({
                     {r.name}
                     {isRec && (
                       <Badge tone="ice" icon={Sparkles}>
-                        Suggested
+                        {tr("Suggested")}
                       </Badge>
                     )}
                   </span>
@@ -116,7 +118,7 @@ export function AssignPanel({
       </ul>
       {recommended && (
         <p className="text-[11px] text-ink-muted">
-          Suggestion from the server matcher{recommended.distanceKm !== null ? `, ${recommended.distanceKm} km away` : ", distance unknown"}.
+          {tr("Suggestion from the server matcher")}{recommended.distanceKm !== null ? `, ${recommended.distanceKm} km away` : ", distance unknown"}.
           {nearest && nearest.resourceId !== recommended.resourceId && " Nearest-first would pick a different team."}
         </p>
       )}
@@ -131,9 +133,9 @@ export function AssignPanel({
           if (choice && (await assign.run(choice))) setChoice(null);
         }}
       >
-        Confirm assignment
+        {tr("Confirm assignment")}
       </Button>
-      <p className="text-[11px] text-ink-faint">Eligibility shown here is a hint. The server checks eligibility and availability when you confirm.</p>
+      <p className="text-[11px] text-ink-faint">{tr("Eligibility shown here is a hint. The server checks eligibility and availability when you confirm.")}</p>
     </div>
   );
 }

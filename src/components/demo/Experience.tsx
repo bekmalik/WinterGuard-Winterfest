@@ -1,4 +1,5 @@
 "use client";
+import { rememberLanguage, useLanguage } from "@/components/ui/language";
 import Link from "next/link";
 import { useState, useMemo } from "react";
 import {
@@ -40,14 +41,16 @@ const flags = ["EN", "RU", "ҚАЗ"];
 
 export function Experience({
   home = false,
-  language = 0,
+  language,
   start = 0,
 }: {
   home?: boolean;
   language?: number;
   start?: number;
 }) {
-  const [lang, setLang] = useState(language);
+  const preferred = useLanguage();
+  const [chosen, setLang] = useState<number | null>(null);
+  const lang = chosen ?? language ?? codes.indexOf(preferred);
   const [tab, setTab] = useState(start);
   const [key, setKey] = useState(0);
   const t: T = (...strings) => strings[lang];
@@ -74,7 +77,10 @@ export function Experience({
                 key={f}
                 className="rounded-md px-2 py-1 text-xs font-semibold text-ink-muted aria-pressed:bg-navy-700 aria-pressed:text-white"
                 aria-pressed={lang === i}
-                onClick={() => setLang(i)}
+                onClick={() => {
+                  setLang(i);
+                  rememberLanguage(i === 1 ? "ru" : i === 2 ? "kk" : "en");
+                }}
               >
                 {f}
               </button>

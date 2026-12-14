@@ -1,3 +1,5 @@
+"use client";
+import { useText } from "@/components/ui/language";
 import type { IncidentCategory, IncidentView } from "@/client";
 import { isActive } from "@/client/statusFlow";
 import { CATEGORY } from "@/components/ui/meta";
@@ -22,13 +24,14 @@ const EDGES: [IncidentCategory, IncidentCategory][] = [
 ];
 
 export function CascadeDiagram({ incidents, links }: { incidents: IncidentView[]; links?: {sourceId:string;targetId:string}[] }) {
+  const tr = useText();
   const categories=new Map(incidents.map(i=>[i.id,i.category]));
   const count = (c: IncidentCategory) => incidents.filter((i) => i.category === c && isActive(i.status)).length;
   const pos = Object.fromEntries(NODES.map((n) => [n.id, n]));
   return (
     <figure>
       <svg viewBox="0 0 560 230" className="h-auto w-full" role="img" aria-labelledby="cascade-title cascade-desc">
-        <title id="cascade-title">Winter cascade model with active incident counts</title>
+        <title id="cascade-title">{tr("Winter cascade model with active incident counts")}</title>
         <desc id="cascade-desc">
           {NODES.map((n) => `${CATEGORY[n.id].short}: ${count(n.id)} active`).join(". ")}
         </desc>
@@ -62,7 +65,7 @@ export function CascadeDiagram({ incidents, links }: { incidents: IncidentView[]
               <title>{`${CATEGORY[n.id].short}: ${c} active`}</title>
               <rect width="96" height="48" rx="6" fill={c ? "#14233e" : "#0b1628"} stroke={c ? "#7ccbff" : "#1d2c47"} strokeWidth="1.5" />
               <text x="48" y="19" textAnchor="middle" fontSize="10" fill="#9aabc4">
-                {CATEGORY[n.id].short}
+                {tr(CATEGORY[n.id].short)}
               </text>
               <text x="48" y="38" textAnchor="middle" fontSize="16" fontWeight="600" fill="#e7eef8" fontFamily="var(--font-mono)">
                 {c}
@@ -72,7 +75,7 @@ export function CascadeDiagram({ incidents, links }: { incidents: IncidentView[]
         })}
       </svg>
       <figcaption className="mt-1 text-[11px] text-ink-faint">
-        {links ? "Solid arrows show suggested associations in this run. They do not establish a cause." : "Solid arrows indicate active stages in the illustrative model."}
+        {links ? tr("Solid arrows show suggested associations in this run. They do not establish a cause.") : tr("Solid arrows indicate active stages in the illustrative model.")}
       </figcaption>
     </figure>
   );

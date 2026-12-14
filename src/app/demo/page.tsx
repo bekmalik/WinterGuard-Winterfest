@@ -8,7 +8,7 @@ export default async function Demo({
   const { lang, step } = await searchParams;
   return (
     <Experience
-      language={lang === "kk" ? 2 : lang === "ru" ? 1 : 0}
+      language={lang === "kk" ? 2 : lang === "ru" ? 1 : lang === "en" ? 0 : undefined}
       start={step === "3" ? 2 : step === "2" ? 1 : 0}
     />
   );

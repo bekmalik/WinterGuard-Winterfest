@@ -1,4 +1,5 @@
 "use client";
+import { useText } from "@/components/ui/language";
 import { Ban, Eye, MapPin, MapPinOff, RefreshCw, Wind, X } from "lucide-react";
 import { DATA_SOURCE, getClient, isConfirmed, type IncidentStatus, type IncidentView, type IntelligenceResult, type Resource } from "@/client";
 import { useIncident } from "@/hooks/useIncidents";
@@ -48,6 +49,7 @@ export function IncidentDetail({
   onSelect: (id: string) => void;
   onChanged: () => void;
 }) {
+  const tr = useText();
   const detail=useIncident(incident.id);
   const events=detail.data?.events ?? incident.events;
   const M = CATEGORY[incident.category];
@@ -78,13 +80,13 @@ export function IncidentDetail({
       <header className="flex shrink-0 items-start gap-3 border-b border-line px-4 py-3">
         <M.icon aria-hidden className="mt-0.5 size-5 shrink-0 text-ice-300" />
         <div className="min-w-0 flex-1">
-          <h2 className="font-semibold leading-tight text-ink">{M.short}</h2>
+          <h2 className="font-semibold leading-tight text-ink">{tr(M.short)}</h2>
           <p className="mt-0.5 font-mono text-[11px] text-ink-faint">
-            #{shortId(incident.id)} · reported {timeAgo(incident.createdAt, now)}
+            #{shortId(incident.id)} {tr("· reported")} {tr(timeAgo(incident.createdAt, now))}
           </p>
         </div>
         <StatusPill status={incident.status} />
-        <button onClick={onClose} aria-label="Close details" className="rounded p-1 text-ink-faint hover:bg-navy-800 hover:text-ink">
+        <button onClick={onClose} aria-label={tr("Close details")} className="rounded p-1 text-ink-faint hover:bg-navy-800 hover:text-ink">
           <X className="size-4" />
         </button>
       </header>
@@ -97,15 +99,15 @@ export function IncidentDetail({
         )}
         {incident.needsReview && (
           <div role="note" className="flex items-center gap-2 border-b border-review/30 bg-review-bg/70 px-4 py-2 text-xs text-review">
-            <Eye aria-hidden className="size-3.5" /> Flagged for human review before acting.
+            <Eye aria-hidden className="size-3.5" /> {tr("Flagged for human review before acting.")}
           </div>
         )}
 
         <Section
-          title="Priority"
+          title={tr("Priority")}
           actions={
             <Button size="sm" variant="ghost" icon={RefreshCw} loading={assess.pending} onClick={() => void assess.run()}>
-              Re-assess
+              {tr("Re-assess")}
             </Button>
           }
         >
@@ -113,31 +115,31 @@ export function IncidentDetail({
           {assess.error && <ErrorState message={assess.error} />}
         </Section>
 
-        <Section title="Report">
+        <Section title={tr("Report")}>
           <p className="whitespace-pre-line text-sm leading-relaxed text-ink">{incident.description}</p>
           <FactsList facts={incident.facts} />
           <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
             <div className="rounded bg-navy-850 p-2">
               <dt className="flex items-center gap-1 text-ink-faint">
-                {incident.latitude !== null ? <MapPin aria-hidden className="size-3" /> : <MapPinOff aria-hidden className="size-3" />} Location
+                {incident.latitude !== null ? <MapPin aria-hidden className="size-3" /> : <MapPinOff aria-hidden className="size-3" />} {tr("Location")}
               </dt>
               <dd className="mt-0.5 font-mono text-ink">
-                {incident.latitude !== null ? `${incident.latitude.toFixed(4)}, ${incident.longitude?.toFixed(4)}` : "Not shared"}
+                {incident.latitude !== null ? `${incident.latitude.toFixed(4)}, ${incident.longitude?.toFixed(4)}` : tr("Not shared")}
               </dd>
             </div>
             <div className="rounded bg-navy-850 p-2">
               <dt className="flex items-center gap-1 text-ink-faint">
-                <Wind aria-hidden className="size-3" /> Weather
+                <Wind aria-hidden className="size-3" /> {tr("Weather")}
               </dt>
               <dd className="mt-0.5 font-mono text-ink">
-                {incident.weather?.temperatureC != null ? `${incident.weather.temperatureC}°C · ${incident.weather.windKph ?? "?"} km/h` : "Unknown"}
+                {incident.weather?.temperatureC != null ? `${incident.weather.temperatureC}°C · ${incident.weather.windKph ?? "?"} km/h` : tr("Unknown")}
               </dd>
             </div>
           </dl>
         </Section>
 
         {related.length > 0 && intel && (
-          <Section title="Linked incidents">
+          <Section title={tr("Linked incidents")}>
             <ul className="space-y-2">
               {related.map((x) => (
                 <SuggestionRow
@@ -154,14 +156,14 @@ export function IncidentDetail({
           </Section>
         )}
 
-        <Section title="Assignment">
+        <Section title={tr("Assignment")}>
           <fieldset disabled={assess.pending || status.pending} className="min-w-0">
             <AssignPanel incident={incident} resources={resources} loading={resourcesLoading} optimization={intel?.optimization} onDone={onChanged} />
           </fieldset>
         </Section>
 
         {actions.length > 0 && (
-          <Section title="Status">
+          <Section title={tr("Status")}>
             <div className="flex flex-wrap gap-2">
               {actions.map((s) => (
                 <Button
@@ -173,7 +175,7 @@ export function IncidentDetail({
                   disabled={assess.pending}
                   onClick={() => void status.run(s)}
                 >
-                  {s === "resolved" ? "Confirm resolved" : s === "cancelled" ? "Close as invalid" : `Mark ${STATUS[s].label.toLowerCase()}`}
+                  {s === "resolved" ? tr("Confirm resolved") : s === "cancelled" ? tr("Close as invalid") : `Mark ${STATUS[s].label.toLowerCase()}`}
                 </Button>
               ))}
             </div>
@@ -182,15 +184,15 @@ export function IncidentDetail({
         )}
 
         {events && events.length > 0 && (
-          <Section title="Timeline">
+          <Section title={tr("Timeline")}>
             <EventTimeline events={events} now={now} />
           </Section>
         )}
 
-        {!!detail.data?.history?.length && <Section title="Assessment history">{detail.data.history.map(a=><details key={a.assessedAt} className="mb-2 text-xs"><summary className="cursor-pointer">{new Date(a.assessedAt).toLocaleString()} · {a.priority} · {a.score}</summary><p>{a.provenance.ruleset} · {a.reasons.join(" · ")}</p></details>)}</Section>}
+        {!!detail.data?.history?.length && <Section title={tr("Assessment history")}>{detail.data.history.map(a=><details key={a.assessedAt} className="mb-2 text-xs"><summary className="cursor-pointer">{new Date(a.assessedAt).toLocaleString()} · {a.priority} · {a.score}</summary><p>{a.provenance.ruleset} · {a.reasons.join(" · ")}</p></details>)}</Section>}
         {DATA_SOURCE === "demo" && (
           <div className="px-4 py-3">
-            <Badge tone="neutral">Synthetic demo record</Badge>
+            <Badge tone="neutral">{tr("Synthetic demo record")}</Badge>
           </div>
         )}
       </div>

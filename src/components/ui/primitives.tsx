@@ -1,3 +1,5 @@
+"use client";
+import { useText } from "@/components/ui/language";
 import { AlertTriangle, Loader2, type LucideIcon } from "lucide-react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { SEVERITY, STATUS, severity, type Severity, type Tone } from "./meta";
@@ -26,12 +28,14 @@ export function Badge({ tone = "neutral", icon: Icon, children, className }: { t
 }
 
 export function StatusPill({ status }: { status: IncidentStatus }) {
+  const tr = useText();
   const s = STATUS[status];
-  return <Badge tone={s.tone}>{s.label}</Badge>;
+  return <Badge tone={s.tone}>{tr(s.label)}</Badge>;
 }
 
 /** Numeric score + band. Colour is never the only signal: label is always shown. */
 export function RiskScore({ score, size = "md", sev: given }: { score: number | null; size?: "sm" | "md" | "lg"; sev?: Severity }) {
+  const tr = useText();
   const sev = given ?? severity(score);
   const meta = SEVERITY[sev];
   const box = size === "lg" ? "w-16 h-16 text-2xl" : size === "sm" ? "w-9 h-9 text-sm" : "w-11 h-11 text-base";
@@ -43,7 +47,7 @@ export function RiskScore({ score, size = "md", sev: given }: { score: number | 
       >
         {score ?? "–"}
       </div>
-      {size !== "sm" && <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: meta.color }}>{meta.label}</span>}
+      {size !== "sm" && <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: meta.color }}>{tr(meta.label)}</span>}
     </div>
   );
 }
@@ -100,8 +104,9 @@ export function Panel({ title, actions, children, className, bodyClassName }: { 
 }
 
 export function LoadingRows({ rows = 5 }: { rows?: number }) {
+  const tr = useText();
   return (
-    <div role="status" aria-label="Loading" className="space-y-2 p-3">
+    <div role="status" aria-label={tr("Loading")} className="space-y-2 p-3">
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="h-14 animate-pulse rounded bg-navy-800/70" />
       ))}
@@ -110,14 +115,15 @@ export function LoadingRows({ rows = 5 }: { rows?: number }) {
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const tr = useText();
   return (
     <div role="alert" className="m-3 flex items-start gap-3 rounded-md border border-critical/40 bg-critical-bg/60 p-3 text-sm">
       <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-critical" />
       <div className="flex-1">
-        <p className="text-ink">{message}</p>
+        <p className="text-ink">{tr(message)}</p>
         {onRetry && (
           <button onClick={onRetry} className="mt-1 text-xs font-semibold text-ice-300 underline-offset-2 hover:underline">
-            Try again
+            {tr("Try again")}
           </button>
         )}
       </div>

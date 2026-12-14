@@ -53,3 +53,18 @@ test("visitor can complete the public exercise without accounts or API access", 
   await expect(page.getByRole("checkbox")).not.toBeChecked();
   expect(unexpected).toEqual([]);
 });
+
+test("workspace language persists and switches without discarding input", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "RU", exact: true }).click();
+  await page.getByRole("link", { name: "Войти", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Войти" })).toBeVisible();
+  await page.getByLabel("Электронная почта").fill("exercise@winterguard.example");
+  await page.getByRole("combobox").selectOption("kk");
+  await expect(page.getByLabel("Электрондық пошта")).toHaveValue("exercise@winterguard.example");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Кіру" })).toBeVisible();
+  await page.getByRole("link", { name: "Құпиясөзсіз демо" }).click();
+  await expect(page.getByRole("button", { name: "Оқу өтінішін жіберу" })).toBeDisabled();
+});

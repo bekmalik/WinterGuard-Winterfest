@@ -1,4 +1,5 @@
 "use client";
+import { useText } from "@/components/ui/language";
 import "leaflet/dist/leaflet.css";
 import type * as Leaflet from "leaflet";
 import { useEffect, useRef, useState } from "react";
@@ -7,6 +8,7 @@ import { loadLeaflet, TILE_ATTRIBUTION, TILE_URL } from "./leaflet";
 
 /** Tap/drag to set a point. The citizen must still press "Confirm location". */
 export function LocationPicker({ value, onChange }: { value: [number, number] | null; onChange: (v: [number, number]) => void }) {
+  const tr = useText();
   const el = useRef<HTMLDivElement>(null);
   const [tileError, setTileError] = useState(false);
   const map = useRef<Leaflet.Map | null>(null);
@@ -69,8 +71,8 @@ export function LocationPicker({ value, onChange }: { value: [number, number] | 
 
   return (
     <div>
-      <div ref={el} className="h-56 w-full overflow-hidden rounded-lg ring-1 ring-line-strong" aria-label="Map. Tap to set the location." />
-      {tileError && <p role="status" className="mt-2 text-xs text-review">Map tiles are unavailable. Use your device location or describe a nearby landmark in the report.</p>}
+      <div ref={el} className="h-56 w-full overflow-hidden rounded-lg ring-1 ring-line-strong" aria-label={tr("Map. Tap to set the location.")} />
+      {tileError && <p role="status" className="mt-2 text-xs text-review">{tr("Map tiles are unavailable. Use your device location or describe a nearby landmark in the report.")}</p>}
     </div>
   );
 }

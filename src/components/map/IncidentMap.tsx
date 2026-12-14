@@ -1,4 +1,5 @@
 "use client";
+import { useText } from "@/components/ui/language";
 import "leaflet/dist/leaflet.css";
 import type * as Leaflet from "leaflet";
 import { useEffect, useRef, useState } from "react";
@@ -39,6 +40,7 @@ function markerHtml(inc: IncidentView, selected: boolean) {
 }
 
 export function IncidentMap({ incidents, selectedId, onSelect, links = [], layers = { risk: true, cascade: true, resolved: false }, className }: Props) {
+  const tr = useText();
   const el = useRef<HTMLDivElement>(null);
   const [lf, setLf] = useState<L | null>(null);
   const [tileError, setTileError] = useState(false);
@@ -138,9 +140,9 @@ export function IncidentMap({ incidents, selectedId, onSelect, links = [], layer
 
   return (
     <div className={className ?? "relative"}>
-      <div ref={el} className="absolute inset-0" role="application" aria-label="Incident map. Use the incident queue for a keyboard-accessible list." />
-      {tileError && <p role="status" className="absolute left-12 top-3 z-[500] max-w-xs rounded border border-review/40 bg-navy-950 p-2 text-xs text-review">Map tiles are unavailable. Incident markers and the queue remain available.</p>}
-      {!lf && <div className="absolute inset-0 grid place-items-center text-xs text-ink-faint">Loading map…</div>}
+      <div ref={el} className="absolute inset-0" role="application" aria-label={tr("Incident map. Use the incident queue for a keyboard-accessible list.")} />
+      {tileError && <p role="status" className="absolute left-12 top-3 z-[500] max-w-xs rounded border border-review/40 bg-navy-950 p-2 text-xs text-review">{tr("Map tiles are unavailable. Incident markers and the queue remain available.")}</p>}
+      {!lf && <div className="absolute inset-0 grid place-items-center text-xs text-ink-faint">{tr("Loading map…")}</div>}
     </div>
   );
 }

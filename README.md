@@ -8,9 +8,9 @@ Citizens submit confirmed reports. Coordinators review weather-aware priority re
 
 [Open the interactive exercise](https://winterguard.vercel.app/demo) · [Watch the 4-minute demo](https://winterguard.vercel.app/watch) · [Try the planner](https://winterguard.vercel.app/demo?step=3) · [Review the measurements](docs/RESULTS.md)
 
-No login or setup required. Try the offline toggle, reconnect, assign a crew and close the case. Switch to the blackout and advance three hours. In the planner, compare urgent coverage and straight-line distance, then reduce the number of teams. The landing page and all three exercise panels support English, Russian and Kazakh.
+No login or setup required. Try the offline toggle, reconnect, assign a crew and close the case. Switch to the blackout and advance three hours. In the planner, compare urgent coverage and straight-line distance, then reduce the number of teams. The public exercise and workspace controls support English, Russian and Kazakh. User text and team names stay as entered. Some technical details and server errors remain in English.
 
-The public exercise uses a single in-memory tab and resets on reload. It runs the shared extraction, priority, relationship, eligibility and matching rules on fictional inputs. The separate English team workspace has authentication, real database writes, Realtime and persistent offline retries. It is for configured exercise accounts only.
+The public exercise uses a single in-memory tab and resets on reload. It runs the shared extraction, priority, relationship, eligibility and matching rules on fictional inputs. The separate team workspace has authentication, real database writes, Realtime and persistent offline retries. It is for configured exercise accounts only.
 
 ## Run locally
 

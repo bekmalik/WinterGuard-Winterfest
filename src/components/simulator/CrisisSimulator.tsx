@@ -1,4 +1,5 @@
 "use client";
+import { useText } from "@/components/ui/language";
 import { CloudOff, FlaskConical, Play, RotateCcw, Snowflake, Sparkles, Thermometer, Timer, Wind } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DATA_SOURCE, errorMessage, getClient, type IncidentView } from "@/client";
@@ -68,6 +69,7 @@ function Slider({
 }
 
 function Inner() {
+  const tr = useText();
   const { data, loading, error, refresh } = useIncidents();
   const now = useNow(60_000);
   const stored = useStored<{ settings?: DemoSettings }>(DEMO_STATE_KEY, NO_STATE);
@@ -136,30 +138,30 @@ function Inner() {
       <AppHeader />
       <div role="note" className="flex items-center gap-2 border-b border-review/30 bg-review-bg/60 px-4 py-2 text-xs text-review">
         <FlaskConical aria-hidden className="size-3.5" />
-        Simulation. Synthetic data and illustrative scoring rules only. Nothing here reflects real conditions or dispatches anyone.
+        {tr("Simulation. Synthetic data and illustrative scoring rules only. Nothing here reflects real conditions or dispatches anyone.")}
       </div>
       <main className="grid gap-px bg-line lg:grid-cols-[340px_1fr]">
         <aside className="space-y-6 bg-navy-900 p-4">
           <div>
-            <h1 className="text-lg font-semibold tracking-tight">Crisis simulator</h1>
-            <p className="text-xs text-ink-muted">Change conditions and see how priorities shift before they happen.</p>
+            <h1 className="text-lg font-semibold tracking-tight">{tr("Crisis simulator")}</h1>
+            <p className="text-xs text-ink-muted">{tr("Change conditions and see how priorities shift before they happen.")}</p>
           </div>
 
-          <section className="space-y-4" aria-label="What-if conditions">
-            <Slider id="t" label="Temperature" icon={Thermometer} value={sim.temperatureC} min={-45} max={5} unit="°C" onChange={(v) => setSim({ ...sim, temperatureC: v })} />
-            <Slider id="w" label="Wind" icon={Wind} value={sim.windKph} min={0} max={90} unit=" km/h" onChange={(v) => setSim({ ...sim, windKph: v })} />
-            <Slider id="o" label="Time ahead" icon={Timer} value={sim.offsetMin} min={0} max={360} step={15} unit=" min" onChange={(v) => setSim({ ...sim, offsetMin: v })} />
+          <section className="space-y-4" aria-label={tr("What-if conditions")}>
+            <Slider id="t" label={tr("Temperature")} icon={Thermometer} value={sim.temperatureC} min={-45} max={5} unit="°C" onChange={(v) => setSim({ ...sim, temperatureC: v })} />
+            <Slider id="w" label={tr("Wind")} icon={Wind} value={sim.windKph} min={0} max={90} unit=" km/h" onChange={(v) => setSim({ ...sim, windKph: v })} />
+            <Slider id="o" label={tr("Time ahead")} icon={Timer} value={sim.offsetMin} min={0} max={360} step={15} unit=" min" onChange={(v) => setSim({ ...sim, offsetMin: v })} />
           </section>
 
           {demo ? (
             <>
               <Button className="w-full" variant="secondary" icon={Snowflake} loading={busy === "apply"} disabled={!!busy} onClick={apply}>
-                Apply weather to demo world
+                {tr("Apply weather to demo world")}
               </Button>
 
               <section aria-labelledby="scen">
                 <h2 id="scen" className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
-                  Scripted scenarios
+                  {tr("Scripted scenarios")}
                 </h2>
                 <ul className="space-y-2">
                   {SCENARIOS.map((s) => (
@@ -167,7 +169,7 @@ function Inner() {
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-sm font-semibold">{s.name}</p>
                         <Button size="sm" icon={Play} loading={busy === s.id} disabled={!!busy} onClick={() => run(s.id)}>
-                          Run
+                          {tr("Run")}
                         </Button>
                       </div>
                       <p className="mt-1 text-xs text-ink-muted">{s.blurb}</p>
@@ -178,7 +180,7 @@ function Inner() {
 
               <section aria-labelledby="fail" className="space-y-2">
                 <h2 id="fail" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
-                  Failure drills
+                  {tr("Failure drills")}
                 </h2>
                 {(
                   [
@@ -193,7 +195,7 @@ function Inner() {
                     <input type="checkbox" className="size-4 accent-critical" checked={settings[k]} onChange={(e) => updateDemoSettings({ [k]: e.target.checked })} />
                   </label>
                 ))}
-                <p className="text-[11px] text-ink-faint">Use these to show the manual form fallback and “weather unknown” handling.</p>
+                <p className="text-[11px] text-ink-faint">{tr("Use these to show the manual form fallback and “weather unknown” handling.")}</p>
               </section>
 
               <Button
@@ -206,12 +208,12 @@ function Inner() {
                   setMsg("Demo world reset to the seed data.");
                 }}
               >
-                Reset demo world
+                {tr("Reset demo world")}
               </Button>
             </>
           ) : (
             <p className="rounded-md bg-navy-850 p-3 text-xs text-ink-muted">
-              Live API mode: what-if view only. Injecting scenarios needs an isolated backend simulator endpoint (see integration notes).
+              {tr("Live API mode: what-if view only. Injecting scenarios needs an isolated backend simulator endpoint (see integration notes).")}
             </p>
           )}
           {msg && (
@@ -223,11 +225,11 @@ function Inner() {
         </aside>
 
         <div className="grid min-w-0 gap-px bg-line xl:grid-cols-[1fr_minmax(0,520px)]">
-          <Panel title="Priority shift: now → simulated" className="border-0" bodyClassName="p-4">
+          <Panel title={tr("Priority shift: now → simulated")} className="border-0" bodyClassName="p-4">
             <div className="mb-4 grid grid-cols-3 gap-3">
-              <Stat label="Active incidents" value={rows.length} />
-              <Stat label="Critical now" value={critNow} />
-              <Stat label="Critical simulated" value={critSim} tone={critSim > critNow ? "text-critical" : undefined} />
+              <Stat label={tr("Active incidents")} value={rows.length} />
+              <Stat label={tr("Critical now")} value={critNow} />
+              <Stat label={tr("Critical simulated")} value={critSim} tone={critSim > critNow ? "text-critical" : undefined} />
             </div>
             {loading && !data ? (
               <LoadingRows rows={5} />
@@ -237,24 +239,24 @@ function Inner() {
               <>
                 <div className="mb-2 flex items-center gap-4 text-[11px] text-ink-muted">
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-4 rounded-sm bg-ice-400" /> Simulated score
+                    <span className="h-2 w-4 rounded-sm bg-ice-400" /> {tr("Simulated score")}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="h-3 w-0.5 bg-ink" /> Score now
+                    <span className="h-3 w-0.5 bg-ink" /> {tr("Score now")}
                   </span>
                 </div>
-                <ol className="space-y-1.5" aria-label="Incidents ranked by simulated priority">
+                <ol className="space-y-1.5" aria-label={tr("Incidents ranked by simulated priority")}>
                   {rows.map((r, idx) => (
                     <BarRow key={r.i.id} r={r} idx={idx} prev={baseRank.get(r.i.id) ?? idx} max={maxScore} />
                   ))}
                 </ol>
                 <p className="mt-3 text-[11px] text-ink-faint">
-                  Scores from the illustrative frontend rules (same rules the demo adapter uses), not validated and not a measure of medical risk.
+                  {tr("Scores from the illustrative frontend rules (same rules the demo adapter uses), not validated and not a measure of medical risk.")}
                 </p>
               </>
             )}
           </Panel>
-          <Panel title="Emergency cascade" className="border-0" bodyClassName="p-4">
+          <Panel title={tr("Emergency cascade")} className="border-0" bodyClassName="p-4">
             <CascadeDiagram incidents={data ?? []} />
           </Panel>
         </div>
@@ -273,6 +275,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone?: str
 }
 
 function BarRow({ r, idx, prev, max }: { r: { i: IncidentView; base: number; next: number; review: boolean }; idx: number; prev: number; max: number }) {
+  const tr = useText();
   const M = CATEGORY[r.i.category];
   const sev = SEVERITY[severity(r.next)];
   const delta = r.next - r.base;
@@ -281,7 +284,7 @@ function BarRow({ r, idx, prev, max }: { r: { i: IncidentView; base: number; nex
     <li className="group grid grid-cols-[150px_1fr_88px] items-center gap-3 rounded px-1 py-0.5 text-xs hover:bg-navy-850" title={`${M.short} #${shortId(r.i.id)}: now ${r.base}, simulated ${r.next} (${sev.label})`}>
       <span className="flex min-w-0 items-center gap-1.5">
         <M.icon aria-hidden className="size-3.5 shrink-0 text-ink-muted" />
-        <span className="truncate text-ink">{M.short}</span>
+        <span className="truncate text-ink">{tr(M.short)}</span>
         <span className="font-mono text-[10px] text-ink-faint">#{shortId(r.i.id)}</span>
       </span>
       <span className="relative h-4 rounded-sm bg-navy-800">
@@ -293,7 +296,7 @@ function BarRow({ r, idx, prev, max }: { r: { i: IncidentView; base: number; nex
         <span className={cx("tabular w-8 text-right font-mono", delta > 0 ? "text-high" : delta < 0 ? "text-ok" : "text-ink-faint")}>
           {delta > 0 ? `+${delta}` : delta}
         </span>
-        <span className="w-6 text-right text-[10px] text-ink-faint" aria-label={moved ? `moved ${moved > 0 ? "up" : "down"} ${Math.abs(moved)}` : "same rank"}>
+        <span className="w-6 text-right text-[10px] text-ink-faint" aria-label={moved ? `moved ${moved > 0 ? "up" : "down"} ${Math.abs(moved)}` : tr("same rank")}>
           {moved > 0 ? `▲${moved}` : moved < 0 ? `▼${-moved}` : ""}
         </span>
       </span>

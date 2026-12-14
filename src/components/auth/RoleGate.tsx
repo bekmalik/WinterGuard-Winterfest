@@ -1,4 +1,5 @@
 "use client";
+import { useText } from "@/components/ui/language";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { KeyRound, LogIn, ServerCrash, ShieldX } from "lucide-react";
@@ -40,6 +41,7 @@ export function RoleGate({
   fallback?: React.ReactNode;
   withHeader?: boolean;
 }) {
+  const tr = useText();
   const s = useSession();
   const path = usePathname();
   useEffect(() => {
@@ -60,35 +62,35 @@ export function RoleGate({
   if (s.status === "loading") return <>{fallback ?? <LoadingRows rows={4} />}</>;
   if (s.status === "misconfigured")
     return (
-      <Notice icon={ServerCrash} title="API mode is not configured">
-        <p>Set these public variables in .env.local and rebuild:</p>
+      <Notice icon={ServerCrash} title={tr("API mode is not configured")}>
+        <p>{tr("Set these public variables in .env.local and rebuild:")}</p>
         <p className="font-mono text-xs text-review">{s.missing.join(", ")}</p>
       </Notice>
     );
   if (s.status === "error")
     return (
-      <Notice icon={ServerCrash} title="Couldn't load your account">
+      <Notice icon={ServerCrash} title={tr("Couldn't load your account")}>
         <p>{s.message}</p>
         <div className="flex justify-center gap-2">
           <Button size="sm" variant="secondary" onClick={() => void retrySession()}>
-            Try again
+            {tr("Try again")}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => void signOut()}>
-            Sign out
+            {tr("Sign out")}
           </Button>
         </div>
       </Notice>
     );
   if (s.status === "signedOut")
     return (
-      <Notice icon={KeyRound} title={`Sign in to continue`}>
-        <p>This view is for {ROLE_LABEL[role]}.</p>
-        <Link href="/demo" className="block py-2 text-ice-300 underline">Try interactive demo without a password</Link>
+      <Notice icon={KeyRound} title={tr("Sign in to continue")}>
+        <p>{tr("This view is for")} {tr(ROLE_LABEL[role])}.</p>
+        <Link href="/demo" className="block py-2 text-ice-300 underline">{tr("Try interactive demo without a password")}</Link>
         <Link
           href={`/signin?next=${encodeURIComponent(path)}`}
           className="inline-flex h-10 items-center gap-2 rounded-md bg-ice-300 px-4 text-sm font-semibold text-navy-950 hover:bg-ice-200"
         >
-          <LogIn aria-hidden className="size-4" /> Sign in
+          <LogIn aria-hidden className="size-4" /> {tr("Sign in")}
         </Link>
       </Notice>
     );
@@ -96,16 +98,16 @@ export function RoleGate({
     return DATA_SOURCE === "demo" ? (
       <>{fallback ?? <LoadingRows rows={4} />}</>
     ) : (
-      <Notice icon={ShieldX} title={`This view is for ${ROLE_LABEL[role]}`}>
+      <Notice icon={ShieldX} title={tr("This view is for")+" "+tr(ROLE_LABEL[role])}>
         <p>
-          You are signed in as a <strong className="text-ink">{s.role}</strong>. The server decides roles; ask an administrator if this is wrong.
+          {tr("You are signed in as a")} <strong className="text-ink">{tr(s.role)}</strong>{tr(". The server decides roles; ask an administrator if this is wrong.")}
         </p>
         <div className="flex justify-center gap-2">
           <Link href={HOME[s.role]} className="inline-flex h-8 items-center rounded-md px-3 text-xs font-semibold text-ice-300 ring-1 ring-line-strong">
-            Go to my view
+            {tr("Go to my view")}
           </Link>
           <Button size="sm" variant="ghost" onClick={() => void signOut()}>
-            Sign out
+            {tr("Sign out")}
           </Button>
         </div>
       </Notice>

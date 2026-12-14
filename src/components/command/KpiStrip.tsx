@@ -1,4 +1,5 @@
 "use client";
+import { useText } from "@/components/ui/language";
 import { Thermometer } from "lucide-react";
 import type { IncidentView } from "@/client";
 import { isActive } from "@/client/statusFlow";
@@ -15,6 +16,7 @@ function Kpi({ label, value, tone }: { label: string; value: React.ReactNode; to
 }
 
 export function KpiStrip({ incidents, now, syncedAt, error }: { incidents: IncidentView[]; now: number | null; syncedAt: number | null; error: boolean }) {
+  const tr = useText();
   const active = incidents.filter((i) => isActive(i.status));
   const critical = active.filter((i) => incidentSeverity(i) === "critical").length;
   const review = active.filter((i) => i.needsReview).length;
@@ -26,12 +28,12 @@ export function KpiStrip({ incidents, now, syncedAt, error }: { incidents: Incid
 
   return (
     <div className="grid shrink-0 grid-cols-3 border-b border-line bg-navy-900 sm:grid-cols-6">
-      <Kpi label="Active" value={active.length} />
-      <Kpi label="Critical" value={critical} tone={critical ? "text-critical" : undefined} />
-      <Kpi label="Needs review" value={review} tone={review ? "text-review" : undefined} />
-      <Kpi label="Unassigned" value={unassigned} />
+      <Kpi label={tr("Active")} value={active.length} />
+      <Kpi label={tr("Critical")} value={critical} tone={critical ? "text-critical" : undefined} />
+      <Kpi label={tr("Needs review")} value={review} tone={review ? "text-review" : undefined} />
+      <Kpi label={tr("Unassigned")} value={unassigned} />
       <Kpi
-        label="Last weather"
+        label={tr("Last weather")}
         value={
           <span className="flex items-center gap-1">
             <Thermometer aria-hidden className="size-4 text-ice-300" />
@@ -42,8 +44,8 @@ export function KpiStrip({ incidents, now, syncedAt, error }: { incidents: Incid
         tone={wxStale ? "text-review" : undefined}
       />
       <Kpi
-        label="Sync"
-        value={<span className={cx("text-xs font-medium", error ? "text-critical" : "text-ok")}>{error ? "Connection lost" : syncedAt ? `Live · ${timeAgo(new Date(syncedAt).toISOString(), now ?? syncedAt)}` : "…"}</span>}
+        label={tr("Sync")}
+        value={<span className={cx("text-xs font-medium", error ? "text-critical" : "text-ok")}>{error ? tr("Connection lost") : syncedAt ? `Live · ${timeAgo(new Date(syncedAt).toISOString(), now ?? syncedAt)}` : "…"}</span>}
       />
     </div>
   );
