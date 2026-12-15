@@ -1,7 +1,27 @@
 import { expect,it } from "vitest";
-import { blackout, assign, fillRoutine, score, rank, urgent } from "../src/components/demo/challenge";
+import { blackout, assign, fillRoutine, score, rank, urgent, ceiling, firstChoice } from "../src/components/demo/challenge";
 
 const board = blackout();
+it("uses actual eligibility to show both outcomes before the clock starts",()=>{
+  expect(firstChoice(board)).toMatchObject([{call:20,crew:7,limit:5},{call:20,crew:6,limit:6}]);
+  expect(ceiling(board,[])).toBe(6);
+  expect(ceiling(board,board.machine)).toBe(6);
+  expect(ceiling(board,fillRoutine(board,[]))).toBe(0);
+});
+it("matches independent exhaustive search on partial boards",()=>{
+  const best=(used:Set<number>,calls:number[]):number=>{
+    if(!calls.length)return 0;
+    const [call,...rest]=calls;
+    return Math.max(best(used,rest), ...board.choices[call].filter(c=>!used.has(c.crew))
+      .map(c=>1+best(new Set([...used,c.crew]),rest)));
+  };
+  for(const call of board.order.slice(0,7)){
+    for(const {crew} of board.choices[call]){
+      const remaining=board.order.slice(0,7).filter(i=>i!==call);
+      expect(ceiling(board,[{call,crew}])).toBe(1+best(new Set([crew]),remaining));
+    }
+  }
+});
 it("gives both players the same constraints and allows undo without double booking", () => {
   expect(board.order.slice(0,7)).toEqual([7,20,33,46,59,72,85]);
   const pick = {call:7, crew:1};

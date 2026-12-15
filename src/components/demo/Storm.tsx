@@ -22,7 +22,7 @@ function vehicle(path: Point[], ratio: number) {
   return "translate(564 110)";
 }
 
-function District({time, closed, backup, t}: {time:number; closed:boolean; backup:boolean; t:Translate}) {
+export function District({time, closed, backup, t}: {time:number; closed:boolean; backup:boolean; t:Translate}) {
   const outage=time>=2, heat=outage && time>=3 && !backup;
   const road=closed && time>=1;
   const path=road?detour:direct;

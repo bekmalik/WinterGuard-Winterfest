@@ -56,3 +56,36 @@ export function score(board: Board, plan: Pick[]) {
 export function rank(a: ReturnType<typeof score>, b: ReturnType<typeof score>) {
   return Math.sign(a.covered - b.covered || a.total - b.total || b.metres - a.metres);
 }
+
+// Maximum urgent coverage still attainable with all current choices locked.
+// Augmenting paths can reassign only the hypothetical, still-free crews.
+export function ceiling(board: Board, plan: Pick[]) {
+  const { covered } = score(board, plan);
+  const busy = new Set(plan.map(p => p.crew));
+  const locked = new Set(plan.map(p => p.call));
+  const possible = new Map<number, number>();
+  function place(call: number, seen: Set<number>): boolean {
+    for (const { crew } of board.choices[call]) {
+      if (busy.has(crew) || seen.has(crew)) continue;
+      seen.add(crew);
+      const other = possible.get(crew);
+      if (other === undefined || place(other, seen)) {
+        possible.set(crew, call);
+        return true;
+      }
+    }
+    return false;
+  }
+  for (const call of board.order) {
+    if (urgent(board.incidents[call]) && !locked.has(call)) place(call, new Set());
+  }
+  return covered + possible.size;
+}
+
+export function firstChoice(board: Board) {
+  const call = board.order.find(i => urgent(board.incidents[i]) && board.incidents[i].category === "cold_exposure")!;
+  return [1, 0].map(group => {
+    const { crew, metres } = board.choices[call].find(c => c.crew % 3 === group)!;
+    return { call, crew, metres, limit: ceiling(board, [{ call, crew }]) };
+  });
+}

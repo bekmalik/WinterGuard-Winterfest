@@ -28,7 +28,7 @@ export default async function Watch({ searchParams }: { searchParams: Promise<{ 
         poster="/film/cover.jpg"
         src="/film/WinterGuard.mp4"
       >
-        <track kind="captions" srcLang="en" label="English" src="/film/WinterGuard.en.vtt" />
+        <track default kind="captions" srcLang="en" label="English" src="/film/WinterGuard.en.vtt" />
       </video>
       <h1 className="mt-5 text-2xl font-semibold">
         {t(
@@ -38,7 +38,7 @@ export default async function Watch({ searchParams }: { searchParams: Promise<{ 
         )}
       </h1>
       <p className="mt-2 text-sm text-ink-muted">
-        4:25 ·{" "}
+        3:00 ·{" "}
         {t(
           "Synthetic English narration and English captions · Fictional exercise",
           "Синтезированная озвучка и субтитры на английском · Учебный сценарий",

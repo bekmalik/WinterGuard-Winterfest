@@ -2,7 +2,8 @@
 
 import {useEffect, useMemo, useRef, useState} from "react";
 import {ArrowRight, Check, Timer, Trophy, Zap, Snowflake, Flame, RotateCcw} from "lucide-react";
-import {assign, badge, blackout, code, fillRoutine, rank, score, type Pick} from "./challenge";
+import {assign, badge, blackout, ceiling, code, fillRoutine, rank, score, type Pick} from "./challenge";
+import { Feedback } from "./Feedback";
 
 export type Translate = (en:string, ru:string, kk:string) => string;
 const button="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line-strong px-4 py-2 text-sm font-semibold hover:bg-navy-700 disabled:opacity-40";
@@ -14,16 +15,24 @@ function expired(deadline:number) {
   return deadline>0 && Date.now()>=deadline;
 }
 
-export function Challenge({t, next}: { t:Translate; next:()=>void }) {
+type Guided = {deadline:number; pick?:Pick; pilot:boolean; lang:string};
+export function Challenge({t, next, guided}: { t:Translate; next:()=>void; guided?:Guided }) {
   const board = useMemo(()=>blackout(), []);
-  const [plan,setPlan] = useState<Pick[]>([]);
-  const [phase,setPhase] = useState<"intro"|"play"|"result">("intro");
-  const [deadline,setDeadline] = useState(0);
+  const [plan,setPlan] = useState<Pick[]>(guided?.pick?[guided.pick]:[]);
+  const [phase,setPhase] = useState<"intro"|"play"|"result">(guided?"play":"intro");
+  const [deadline,setDeadline] = useState(guided?.deadline??0);
+  const [stopped,setStopped] = useState(false);
   const [left,setLeft] = useState(60);
   const [routine,setRoutine] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const human=score(board,plan), machine=score(board,board.machine);
   const result=rank(human,machine);
+  const limit=ceiling(board,plan);
+  const released = plan.find(p=>ceiling(board,plan.filter(other=>other!==p))>limit);
+  const isGuided=Boolean(guided);
+  useEffect(()=>{
+    if(isGuided) panel.current?.scrollIntoView({block:"start"});
+  },[isGuided]);
   const start=(timed:boolean)=>{
     setPlan([]); setLeft(60); setRoutine(false);
     setDeadline(timed?Date.now()+60000:0);
@@ -68,7 +77,7 @@ export function Challenge({t, next}: { t:Translate; next:()=>void }) {
       })}</div>
       <p className={hint}>{label}</p></div>)}
   </div>;
-  return <div ref={panel} className="scroll-mt-3 rounded-2xl border border-line-strong bg-navy-900 p-3 sm:p-6">
+  return <div ref={panel} className="scroll-mt-3 rounded-2xl border border-line-strong bg-navy-900 p-2.5 sm:p-6">
     {phase==="intro" && <div className="space-y-5">
       <div className="grid items-center gap-5 md:grid-cols-[1.4fr_1fr]">
         <div>
@@ -91,12 +100,19 @@ export function Challenge({t, next}: { t:Translate; next:()=>void }) {
       <button className={button} onClick={()=>start(false)}>{t("Practice without a timer","Тренировка без таймера","Уақытсыз жаттығу")}</button></div>
     </div>}
     {phase==="play" && <>
-      <div className="sticky top-0 z-10 mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line-strong bg-navy-900 py-2 text-sm">
+      <div className="sticky top-0 z-10 mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line-strong bg-navy-900 py-2 text-xs sm:text-sm">
         <span role="timer" className={"inline-flex items-center gap-2 font-mono text-lg "+(left<=10?"text-review":"text-ice-200")}><Timer size={18}/>{deadline?left+" s":"∞"}</span>
         <span>{urgentLabel} <b className="text-review">{human.covered}/7</b></span>
         <span>{total} <b>{human.total}/12</b></span>
         <span className="font-mono">{km(human.metres)} km</span>
         <button className={primary} onClick={()=>{setPhase("result");panel.current?.scrollIntoView()}}>{t("Finish","Итог","Аяқтау")} <ArrowRight size={16}/></button>
+        {guided?.pilot && <button className={button} onClick={()=>{setStopped(true);setPhase("result");panel.current?.scrollIntoView()}}>{t("Stop early","Прервать","Тоқтату")}</button>}
+        {guided && !guided.pilot && <p role="status" className="w-full text-ice-200">
+          {t("Reachable with these picks","Можно охватить с этим выбором","Осы таңдаумен қамтуға болады")} <b>{limit}/7</b>
+          {released && <button className="ml-2 min-h-10 text-review underline" onClick={()=>{if(!expired(deadline))setPlan(assign(board,plan,released))}}>
+            {t("Free","Освободить","Босату")} {badge(released.crew)} · {code(released.call)} → {limit+1}/7
+          </button>}
+        </p>}
       </div>
       <p className={hint}>{t("Choose a crew below. Distances in km. A handles cold, B handles all three types. V crews can only take routine heating calls.","Выберите бригаду. Расстояния в км. A — мороз, B — все три типа, V — только несрочное отопление.","Топты таңдаңыз. Қашықтық км. A — аяз, B — үш түрі де, V — тек шұғыл емес жылу өтініштері.")}</p>
       <div className="my-3 flex flex-wrap items-center gap-2">
@@ -109,7 +125,7 @@ export function Challenge({t, next}: { t:Translate; next:()=>void }) {
         {(routine?board.order.slice(7):board.order.slice(0,7)).map(call=>{
           const Icon=board.incidents[call].category==="cold_exposure"?Snowflake:board.incidents[call].category==="power_outage"?Zap:Flame;
           const current=plan.find(p=>p.call===call);
-          return <div key={call} className="grid items-center gap-2 py-2 md:grid-cols-[190px_1fr]">
+          return <div key={call} className="grid scroll-mt-44 items-center gap-2 py-2 lg:grid-cols-[190px_1fr]">
             <div className="flex items-center gap-2 text-sm">
               <span className="font-mono text-ink-muted">{code(call)}</span>
               <Icon className={routine?"text-ice-200":"text-review"} size={16}/>
@@ -121,7 +137,7 @@ export function Challenge({t, next}: { t:Translate; next:()=>void }) {
                 return <button key={crew} disabled={taken} aria-pressed={crew===current?.crew}
                   aria-label={code(call)+" · "+badge(crew)+" · "+km(metres)+" km"}
                   onClick={()=>{if(!expired(deadline)) setPlan(assign(board,plan,{call,crew}))}}
-                  className="min-h-11 rounded-md border border-line-strong bg-navy-950 px-1 py-1 text-center font-mono text-xs hover:border-ice-300 disabled:opacity-30 aria-pressed:border-ok aria-pressed:bg-ok-bg aria-pressed:text-ok">
+                  className="min-h-12 touch-manipulation scroll-mt-44 rounded-md border border-line-strong bg-navy-950 px-1 py-1 text-center font-mono text-xs hover:border-ice-300 disabled:opacity-40 aria-pressed:border-ok aria-pressed:bg-ok-bg aria-pressed:text-ok sm:min-h-11">
                   <b>{badge(crew)}</b><span className="block">{km(metres)}</span>
                 </button>;
               })}
@@ -138,6 +154,12 @@ export function Challenge({t, next}: { t:Translate; next:()=>void }) {
         <p className="my-2 text-review"><span className="text-3xl font-semibold">{s.covered} / 7</span> {urgentLabel}</p>
         <p>{total} · {s.total}/12 · {km(s.metres)} km</p>
       </div>)}</div>
+      {guided?.pilot && <Feedback t={t} plan={plan} stopped={stopped} expired={left===0}/>}
+      {guided && !guided.pilot && <div className="rounded-lg bg-navy-950 p-3 text-ice-100">
+        <p>{t("Urgent calls still waiting","Ещё ждут помощи","Күтудегі шұғыл өтініштер")} · {board.order.slice(0,7).filter(i=>!plan.some(p=>p.call===i)).map(code).join(", ")}</p>
+        <p className="mt-2 text-sm">{released ? t("One change lifts your coverage ceiling. Release","Чтобы увеличить возможный охват, освободите","Қамту шегін арттыру үшін мына топты босатыңыз")+ " "+badge(released.crew)+" · "+code(released.call)+" ("+limit+" → "+(limit+1)+")" :
+          t("Maximum reachable with your assignments","Максимум при ваших назначениях","Осы жоспармен ең көбі")+" · "+limit+"/7"}</p>
+      </div>}
       <p className={hint}>{rules}</p>
       <p>{t("Only four B crews can take the five urgent power and heating calls. Use A crews for cold exposure. WinterGuard also values wait and priority scores, so a shorter plan can beat it in this game.",
         "Для пяти срочных аварий со светом и отоплением есть лишь четыре бригады B. Для людей на морозе выбирайте A. WinterGuard также учитывает ожидание и баллы приоритета, поэтому в игре можно победить за счёт меньшего расстояния.",
@@ -146,8 +168,9 @@ export function Challenge({t, next}: { t:Translate; next:()=>void }) {
         <table className="mt-2 w-full text-left text-sm"><thead><tr><th>{urgentLabel}</th><th>{you}</th><th>WinterGuard</th></tr></thead>
         <tbody>{board.order.slice(0,7).map(call=><tr key={call} className="border-t border-line-strong"><td className="py-2">{code(call)} {callName(call)}</td>
         {[plan,board.machine].map((p,i)=>{const pick=p.find(v=>v.call===call);return <td key={i}>{pick?badge(pick.crew):"—"}</td>})}</tr>)}</tbody></table></details>
-      <div className="flex flex-wrap gap-3"><button className={primary} onClick={()=>{setPlan([]);setPhase("intro")}}><RotateCcw size={16}/>{t("Play again","Ещё раз","Қайта ойнау")}</button>
-        <button className={button} onClick={next}>{t("Watch the storm","Карта бури","Боран картасы")}<ArrowRight size={16}/></button></div>
+      <div className="flex flex-wrap gap-3"><button className={primary} onClick={()=>{if(guided)next();else {setPlan([]);setPhase("intro")}}}><RotateCcw size={16}/>{t("Play again","Ещё раз","Қайта ойнау")}</button>
+        {guided?<a className={button} href={"/demo?step=3&lang="+guided.lang}>{t("Compare three strategies","Сравнить три стратегии","Үш тәсілді салыстыру")}<ArrowRight size={16}/></a>:
+        <button className={button} onClick={next}>{t("Watch the storm","Карта бури","Боран картасы")}<ArrowRight size={16}/></button>}</div>
     </div>}
   </div>;
 }

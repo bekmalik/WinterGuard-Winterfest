@@ -20,6 +20,7 @@ import { Logo } from "@/components/ui/Logo";
 import { WinterScene } from "./WinterScene";
 import { Challenge } from "./Round";
 import { Storm } from "./Storm";
+import { Briefing } from "./Briefing";
 import { compare, chain, review, samples, settings } from "./model";
 import type { Category } from "@/contracts";
 
@@ -47,7 +48,9 @@ export function Experience({
   home = false,
   language,
   start = 0,
+  mode,
 }: {
+  mode?: "judge" | "pilot";
   home?: boolean;
   language?: number;
   start?: number;
@@ -81,7 +84,7 @@ export function Experience({
             {flags.map((f, i) => (
               <button
                 key={f}
-                className="rounded-md px-2 py-1 text-xs font-semibold text-ink-muted aria-pressed:bg-navy-700 aria-pressed:text-white"
+                className="min-h-10 min-w-10 rounded-md px-2 py-1 text-xs font-semibold text-ink-muted aria-pressed:bg-navy-700 aria-pressed:text-white"
                 aria-pressed={lang === i}
                 onClick={() => {
                   setLang(i);
@@ -98,7 +101,8 @@ export function Experience({
         </div>
       </header>
       <main className="ops-grid border-y border-line">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:py-10">
+        <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-8">
+          {mode ? <Briefing mode={mode} t={t} lang={codes[lang]} /> : <>
           {home ? (
             <div className="grid items-center gap-9 lg:grid-cols-2 lg:py-10">
               <div>
@@ -112,28 +116,28 @@ export function Experience({
                 </h1>
                 <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-muted">
                   {t(
-                    "Follow one report from a snowbound car to a field crew. Then decide where 36 teams should go when 96 calls arrive.",
-                    "Проследите путь заявки от застрявшей машины до бригады. Затем решите, куда направить 36 бригад, когда поступило 96 заявок.",
-                    "Қарда қалған көліктен құтқару тобына дейінгі өтініш жолын көріңіз. 96 өтініш түскенде 36 топты қайда жібересіз?",
+                    "A bridge closes. The power fails. You have 12 crews and 96 reports. Can you cover all seven urgent calls?",
+                    "Мост закрыт. Электричества нет. У вас 12 бригад и 96 заявок. Хватит ли людей на все семь срочных вызовов?",
+                    "Көпір жабылды. Жарық өшті. 96 өтінішке 12 топ бар. Жеті шұғыл шақыртуға да көмек жібере аласыз ба?",
                   )}
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-3">
-                  <Link href={"/demo" + langLink} className={primary}>
+                  <Link href={"/demo?mode=judge&lang=" + codes[lang]} className={primary}>
+                    <Trophy size={17}/>{t("Judge mode · 90 seconds","Для жюри · 90 секунд","Қазыларға · 90 секунд")}
+                  </Link>
+                  <Link href={"/demo" + langLink} className={option + " min-h-12"}>
                     {choose}
                     <ArrowRight size={18} />
                   </Link>
-                  <Link href={"/demo?step=4&lang=" + codes[lang]} className={option + " min-h-12"}>
-                    <Trophy size={17} className="text-review"/>{stages[3]}
-                  </Link>
                   <Link href={"/watch" + langLink} className={option + " min-h-12"}>
-                    {t("Watch film", "Смотреть видео", "Бейнені көру")} · 4:25
+                    {t("Watch film", "Смотреть видео", "Бейнені көру")} · 3:00
                   </Link>
                 </div>
                 <p className={muted + " mt-3"}>
                   {t(
-                    "No password · 3 minutes · Fictional data",
-                    "Без пароля · 3 минуты · Вымышленные данные",
-                    "Құпиясөзсіз · 3 минут · Ойдан алынған деректер",
+                    "No password · Fictional data · Untimed option",
+                    "Без пароля · Учебные данные · Можно без таймера",
+                    "Құпиясөзсіз · Оқу деректері · Уақытсыз режим бар",
                   )}
                 </p>
               </div>
@@ -224,6 +228,7 @@ export function Experience({
               {tab === 4 && <Storm t={t} next={() => setTab(3)} />}
             </div>
           )}
+          </>}
         </div>
       </main>
       <footer className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-4 py-6 text-xs text-ink-muted">
