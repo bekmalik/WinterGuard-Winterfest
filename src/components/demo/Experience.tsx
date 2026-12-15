@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { WinterScene } from "./WinterScene";
-import { compare, chain, review, samples } from "./model";
+import { compare, chain, review, samples, settings } from "./model";
 import type { Category } from "@/contracts";
 
 type T = (en: string, ru: string, kk: string) => string;
@@ -329,7 +329,11 @@ function Response({ t, lang, next }: { t: T; lang: number; next: () => void }) {
           <>
             {!valid ? (
               <p className="mb-3 text-sm text-review">
-                {t(
+                {parsed.clarify?.includes("peopleCount") ? t(
+                  "The headcount is unclear. Enter one confirmed number or remove the estimate to leave it unknown.",
+                  "Число людей неясно. Введите одно подтверждённое число или уберите оценку, чтобы оставить поле пустым.",
+                  "Адам саны белгісіз. Расталған бір санды енгізіңіз немесе болжамды санды алып тастаңыз.",
+                ) : t(
                   "Check the incident type and any conflicting facts, or restore the example.",
                   "Опишите одно понятное событие или верните пример.",
                   "Бір оқиғаны нақты сипаттаңыз немесе мысалды қалпына келтіріңіз.",
@@ -549,15 +553,35 @@ function Cascade({ t, next }: { t: T; next: () => void }) {
 function Planner({ t }: { t: T }) {
   const [count, setCount] = useState(36);
   const [hours, setHours] = useState(12);
-  const { incidents, recommended, nearest } = useMemo(() => compare(hours, count), [hours, count]);
+  const [scenario, setScenario] = useState<(typeof settings)[number]>("blizzard");
+  const names = {
+    blizzard: t("Blizzard", "Метель", "Боран"),
+    blackout: t("Blackout", "Отключение света", "Электр қуатының үзілуі"),
+    highway: t("Highway", "Трасса", "Тасжол"),
+    heating: t("Heating failure", "Нет отопления", "Жылу жоқ"),
+    stranded: t("Stranded vehicles", "Застрявшие машины", "Қарда қалған көліктер"),
+    town: t("Town", "Город", "Қала"),
+  };
+  const { incidents, recommended, nearest, priority } = useMemo(
+    () => compare(hours, count, scenario), [hours, count, scenario],
+  );
   const urgent = incidents.filter((i) => i.assessment?.priority === "urgent").length;
-  const diff = recommended.knownDistanceKm - nearest.knownDistanceKm;
-  const gain = recommended.urgentCovered - nearest.urgentCovered;
+  const policies = [
+    t("Nearest pair first", "По расстоянию", "Қашықтық бойынша"),
+    t("Priority first", "По приоритету", "Басымдық бойынша"),
+    "WinterGuard",
+  ];
+  const preset = (name: "blackout" | "blizzard") => {
+    setScenario(name);
+    setHours(12);
+    setCount(name === "blackout" ? 12 : 36);
+  };
+  const signed = (n: number, precision = 0) => (n > 0 ? "+" : "") + n.toFixed(precision);
   return (
     <div className={card}>
       <div className="grid items-center gap-6 md:grid-cols-[1.4fr_1fr]">
         <div>
-          <p className={label}>{t("Blizzard · 96 reports", "Метель · 96 заявок", "Боран · 96 өтініш")}</p>
+          <p className={label}>{names[scenario]} · 96 {t("reports", "заявок", "өтініш")}</p>
           <h2 className={title + " my-2"}>
             {t(
               "Which plan covers more urgent cases?",
@@ -567,13 +591,26 @@ function Planner({ t }: { t: T }) {
           </h2>
           <p className={muted}>
             {t(
-              "Both plans use the same eligibility rules. Change the team count or the clock to run the comparison again.",
-              "Оба плана соблюдают одинаковые ограничения. Измените число бригад или время для нового расчёта.",
-              "Екі жоспардың шектеулері бірдей. Қайта есептеу үшін топ санын не уақытты өзгертіңіз.",
+              "All three plans use the same crews and eligibility rules. What if the nearest team is the only one qualified for another call?",
+              "У всех трёх планов одинаковые бригады и ограничения. Что, если только ближайшая бригада может выполнить другую заявку?",
+              "Үш жоспарда да топтар мен талаптар бірдей. Басқа өтінішті тек ең жақын топ орындай алса ше?",
             )}
           </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button className={option} onClick={() => preset("blizzard")}>{names.blizzard} · 36</button>
+            <button className={option} onClick={() => preset("blackout")}>
+              <Zap size={15} />{names.blackout} · 12
+            </button>
+          </div>
         </div>
         <div className="grid gap-4 rounded-xl bg-navy-950 p-4 text-sm">
+          <label className="flex flex-wrap items-center justify-between gap-2">
+            {t("Scenario", "Сценарий", "Сценарий")}
+            <select className="max-w-full rounded-lg border border-line-strong bg-navy-800 p-2"
+              value={scenario} onChange={(e) => setScenario(settings[e.target.selectedIndex])}>
+              {settings.map(s => <option key={s} value={s}>{names[s]}</option>)}
+            </select>
+          </label>
           {(
             [
               [t("Teams", "Бригады", "Топтар"), count, 3, 48, 3, setCount],
@@ -595,16 +632,19 @@ function Planner({ t }: { t: T }) {
           ))}
         </div>
       </div>
-      <div className="my-5 grid gap-4 md:grid-cols-2">
-        {[nearest, recommended].map((plan, i) => {
+      <div className="my-5 grid gap-3 md:grid-cols-3">
+        {[nearest, priority, recommended].map((plan, i) => {
           const selected = new Set(plan.pairs.map((p) => p.incidentId));
           return (
-            <article key={i} className="rounded-xl border border-line-strong p-4">
-              <h3 className="font-semibold">
-                {i
-                  ? "WinterGuard"
-                  : t("Nearest eligible pair first", "Сначала ближайшая пара", "Алдымен ең жақын жұп")}
-              </h3>
+            <article key={i} className={"rounded-xl border p-4 " + (i === 2 ? "border-ice-400 bg-navy-800" : "border-line-strong")}>
+              <h3 className="font-semibold">{policies[i]}</h3>
+              <p className={muted + " mt-1 md:min-h-16"}>
+                {[
+                  t("Pick the closest available pair, then repeat.", "Выбираем ближайшую доступную пару и повторяем.", "Ең жақын бос жұпты таңдап, қайталаймыз."),
+                  t("Take the highest priority report and give it the nearest eligible crew.", "Для самой приоритетной заявки берём ближайшую подходящую бригаду.", "Басымдығы ең жоғары өтінішке ең жақын жарамды топты береміз."),
+                  t("Weigh priority, waiting time and distance across all pairs together.", "Сразу для всех пар учитываем приоритет, ожидание и расстояние.", "Барлық жұптың басымдығын, күту уақытын және қашықтығын бірге ескереміз."),
+                ][i]}
+              </p>
               <p className="my-3 text-sm">
                 <b className="mr-2 text-3xl text-ice-200">
                   {plan.urgentCovered} / {urgent}
@@ -653,11 +693,26 @@ function Planner({ t }: { t: T }) {
           </span>
         ))}
       </div>
-      <p className="my-3 text-lg font-semibold text-ice-200" aria-live="polite">
-        Δ {t("urgent coverage", "срочных охвачено", "шұғыл қамтылғаны")} {gain > 0 ? "+" : ""}
-        {gain} · Δ {diff > 0 ? "+" : ""}
-        {diff.toFixed(2)} {t("km", "км", "км")}
-      </p>
+      <div className="my-4 rounded-xl bg-navy-950 px-4 py-3 text-sm" aria-live="polite" aria-atomic="true">
+        {[nearest, priority].map((plan, i) => (
+          <p key={i} className="flex flex-wrap justify-between gap-1 py-1">
+            <span>WinterGuard {t("vs", "и", "және")} «{policies[i]}»</span>
+            <strong className="text-ice-200 tabular-nums">
+              {signed(recommended.urgentCovered - plan.urgentCovered)} {t("urgent covered", "срочных охвачено", "шұғыл өтініш қамтылды")}
+              {" · "}{signed(recommended.knownDistanceKm - plan.knownDistanceKm, 2)} {t("km", "км", "км")}
+            </strong>
+          </p>
+        ))}
+      </div>
+      {scenario === "blackout" && count === 12 && hours === 12 && (
+        <p className="mb-3 border-l-2 border-ice-300 pl-3 text-sm leading-relaxed">
+          {t(
+            "Five urgent power or heating reports compete for four qualified crews. Two more reports concern cold exposure. A different crew type can handle both, freeing all four specialists. One urgent report still waits.",
+            "На пять срочных заявок по электричеству и отоплению есть четыре подходящие бригады. Ещё две заявки о людях на морозе могут взять другие бригады. Так все четыре специалиста остаются для аварий, но одна срочная заявка всё ещё ждёт.",
+            "Электр мен жылуға қатысты бес шұғыл өтінішке төрт топ қана жарайды. Аязда қалғандар туралы тағы екі өтінішті басқа топтар қабылдай алады. Осылайша төрт топ та апаттарға барады. Бір шұғыл өтініш әлі кезекте.",
+          )}
+        </p>
+      )}
       <p className={muted}>
         {t(
           "WinterGuard weighs priority, waiting time and distance across all eligible pairs. Each block represents one simulated report. Results depend on this scenario and do not predict real response times.",
@@ -665,6 +720,9 @@ function Planner({ t }: { t: T }) {
           "WinterGuard әр жұптың басымдығын, күту уақытын және қашықтығын ескереді. Әр ұяшық бір оқу өтінішін білдіреді. Нәтиже сценарийге тәуелді, нақты келу уақытын болжамайды.",
         )}
       </p>
+      <a className="mt-3 inline-flex text-sm text-ice-300 underline underline-offset-4" href="/plans.csv" download>
+        {t("Download all 36 test runs", "Скачать все 36 результатов", "36 сынақ нәтижесін жүктеу")} · CSV
+      </a>
     </div>
   );
 }

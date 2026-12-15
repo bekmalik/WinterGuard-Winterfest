@@ -24,9 +24,10 @@ async function evaluate(extract:typeof extractLocal|typeof parseReport, examples
       }catch { failures++; }
     }
     console.log({language,count:set.length,exact,category,hits,proposed,known,unknown,preserved,failures,clarified});
-    if(examples===challenge){ expect(set).toHaveLength(6); expect(failures).toBe(0); }
+    if(examples===challenge){ expect(set).toHaveLength(6); expect(failures).toBe(0); expect(exact).toBe(6); }
     else if(extract===extractLocal){
       expect(set).toHaveLength(30);
+      expect(exact).toBe(30);
       expect(failures).toBe(0);
       expect(clarified).toBe(3);
       expect(hits/known).toBeGreaterThan(.65);
@@ -36,8 +37,21 @@ async function evaluate(extract:typeof extractLocal|typeof parseReport, examples
 }
 it("measures the local extractor against 90 labelled multilingual examples",()=>evaluate(extractLocal));
 it("measures 18 additional phrasings separately",()=>evaluate(extractLocal,challenge));
+it("distinguishes explicit closures and area outages from similar phrases", () => {
+  for(const text of ["Ice blocked the road", "Буран перекрыл дорогу", "Тасжол жабылды"]) {
+    expect(extractLocal(text).category).toBe("blocked_road");
+  }
+  for(const text of ["Lights are out across the neighborhood", "Пропал свет", "Электр қуаты өшті"]) {
+    expect(extractLocal(text).category).toBe("power_outage");
+  }
+  for(const text of ["No power outage", "The lights went out on my desk", "Road closed?", "The railroad is closed",
+    "Power outage over", "Пропал свет?", "Дорога не закрыта", "Жарық өшкен жоқ", "Жол жабылды ма?"]) {
+    expect(extractLocal(text).category).toBe("other");
+  }
+});
 it("asks for clarification on approximate, ranged or competing headcounts",()=>{
-  for(const text of ["4–6 people","около 6 человек","4 немесе 6 адам","2 people and 3 people"]){
+  for(const text of ["4–6 people","около 6 человек","4 немесе 6 адам","2 people and 3 people",
+    "1,200 people","4.5 people","at least 7 people","не менее 5 человек","кемінде 4 адам"]){
     const r=extractLocal(text);
     expect(r.peopleCount).toBeNull();
     expect(r.clarify).toContain("peopleCount");

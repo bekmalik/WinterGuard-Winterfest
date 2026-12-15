@@ -46,12 +46,42 @@ test("visitor can complete the public exercise without accounts or API access", 
   await fits();
   await click("Compare plans");
   await expect(page.getByText(/5.74 km/)).toBeVisible();
+  await expect(page.getByText(/19.36 km/)).toBeVisible();
+  await click("Blackout · 12");
+  await expect(page.getByText("4 / 7", { exact: true })).toBeVisible();
+  await expect(page.getByText("6 / 7", { exact: true })).toBeVisible();
+  await expect(page.getByText(/4.25 km/)).toBeVisible();
+  for (const lang of ["RU", "ҚАЗ", "EN"]) {
+    await click(new RegExp("^" + lang + "$"));
+    await expect(page.getByRole("combobox")).toHaveValue("blackout");
+    await fits();
+  }
+  await page.getByRole("combobox").selectOption("town");
+  await expect(page.getByText(/30.41 km/)).toBeVisible();
+  await click("Blizzard · 36");
+  await expect(page.getByRole("link", {name: /CSV/})).toHaveAttribute("href", "/plans.csv");
   await fits();
   await page.getByRole("slider").first().press("Home");
   await expect(page.getByText(/5.74 km/)).toHaveCount(0);
   await click("Reset demo");
   await expect(page.getByRole("checkbox")).not.toBeChecked();
   expect(unexpected).toEqual([]);
+});
+
+test("report review preserves uncertainty and requires fresh confirmation after edits", async ({ page }) => {
+  await page.goto("/demo?lang=en");
+  const send = page.getByRole("button", { name: "Send demo report" });
+  await page.getByRole("checkbox").check();
+  await expect(send).toBeEnabled();
+  await page.getByRole("textbox").fill("The lights went out on our whole block. At least 4 people.");
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await expect(page.locator("dd").first()).toHaveText("Power outage");
+  await expect(page.locator("dd").nth(1)).toHaveText("—");
+  await page.getByRole("checkbox").check();
+  await expect(send).toBeDisabled();
+  await page.getByRole("textbox").fill("Пропал свет. 4 человека.");
+  await page.getByRole("checkbox").check();
+  await expect(send).toBeEnabled();
 });
 
 test("workspace language persists and switches without discarding input", async ({ page }) => {

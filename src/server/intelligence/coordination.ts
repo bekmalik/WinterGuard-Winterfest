@@ -114,6 +114,12 @@ export function matching(rows:number,cols:number,edge:(i:number,j:number)=>Pair|
 }
 
 export function optimize(incidents: Incident[], resources: Resource[]) {
+  return planExercise(incidents,resources).optimization;
+}
+
+// Reuse exactly the same queue, eligible edges and utility calculation in the
+// public comparison. Keep the extra baseline out of the workspace API.
+export function planExercise(incidents: Incident[], resources: Resource[]) {
   const queue=incidents.filter(i=>i.status==="under_review").sort((a,b)=>weight(b)-weight(a)||a.createdAt.localeCompare(b.createdAt)||a.id.localeCompare(b.id));
   const team=resources.filter(r=>r.available && queue.some(i=>eligible(i,r)));
   const choices=queue.map(i=>team.map(r=>{
@@ -126,6 +132,24 @@ export function optimize(incidents: Incident[], resources: Resource[]) {
   const nearest:Pair[]=[], assigned=new Set<string>(),busy=new Set<string>();
   const edges=choices.flat().filter((p):p is Pair=>p!==null).sort((a,b)=>(a.distanceKm??Infinity)-(b.distanceKm??Infinity)||a.incidentId.localeCompare(b.incidentId)||a.resourceId.localeCompare(b.resourceId));
   for(const p of edges) if(!assigned.has(p.incidentId) && !busy.has(p.resourceId)) { nearest.push(p); assigned.add(p.incidentId); busy.add(p.resourceId); }
-  return { recommended:summarize(pairs,queue),nearest:summarize(nearest,queue),consideredIncidents:queue.length,consideredResources:team.length,
+  const optimization={ recommended:summarize(pairs,queue),nearest:summarize(nearest,queue),consideredIncidents:queue.length,consideredResources:team.length,
     omittedIncidents:0,omittedResources:0 };
+  function priorityFirst() {
+    const taken=new Set<string>();
+    const selected:Pair[]=[];
+    for(const row of choices) {
+      let best:Pair|null=null;
+      for(const candidate of row) {
+        if(!candidate || taken.has(candidate.resourceId)) continue;
+        const delta=(candidate.distanceKm??Infinity)-(best?.distanceKm??Infinity);
+        if(!best || delta<0 || (!delta && candidate.resourceId.localeCompare(best.resourceId)<0)) best=candidate;
+      }
+      if(best) {
+        selected.push(best);
+        taken.add(best.resourceId);
+      }
+    }
+    return summarize(selected,queue);
+  }
+  return {optimization,priorityFirst};
 }

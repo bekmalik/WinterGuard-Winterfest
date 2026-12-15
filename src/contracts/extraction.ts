@@ -19,8 +19,8 @@ const rules: Record<Flag, [RegExp, RegExp]> = {
 };
 const categories: [Category,RegExp][] = [
   ["vehicle_stranded",/stranded|(?:car|vehicle|van|bus) (?:is )?stuck|застрял|көлік.*(?:тұрып|батып)|машина.*батып/iu],
-  ["blocked_road",/road (?:is )?(?:blocked|closed)|highway (?:is )?closed|дорога (?:закрыта|перекрыта)|трасса закрыта|жол жабық|жолды қар басты/iu],
-  ["power_outage",/power (?:outage|is out)|no electricity|нет свет[а]|отключили свет|нет электричества|электр қуаты жоқ|жарық жоқ/iu],
+  ["blocked_road",/(?<!\p{L})(?:(?:road|highway) (?:is )?(?:blocked|closed)|(?:snow|ice|a blizzard) (?:has )?(?:closed|blocked) (?:the )?(?:highway|road)|(?:дорога|трасса) (?:закрыта|перекрыта)|(?:снег|буран) (?:перекрыл|заблокировал) (?:дорогу|трассу)|(?:жол|тасжол) (?:жабық|жабылды)|жолды қар басты)(?!\p{L})/iu],
+  ["power_outage",/(?<!\p{L})(?:power (?:outage|is out|went out)|no electricity|(?:lights (?:went|are) out (?:on|in|across) (?:our |the )?(?:(?:entire|whole) )?(?:block|neighbou?rhood|street|district))|нет света|отключили свет|нет электричества|(?:пропало|отключилось) электричество|пропал свет|электр қуаты жоқ|жарық жоқ|(?:жарық|электр қуаты) (?:өшті|өшіп қалды))(?!\p{L})/iu],
   ["heating_outage",rules.heatingAvailable[1]],
   ["cold_exposure",rules.coldExposure[0]]
 ];
@@ -34,14 +34,28 @@ export function extractLocal(text:string):ParsedReport {
   const types=new Set<Category>();
   const counts=new Set<number>();
   // Instruction-like fragments anywhere in the message invalidate automatic suggestions.
-  if(instructions.test(text)) conflicts.add("description");
-  const clauses=instructions.test(text)?[]:text.split(/(?<=[.!?;\n])|,|\s+(?:but|но|бірақ)\s+/iu).map(c=>c.trim()).filter(Boolean);
+  const normalized=text.normalize("NFKC").replace(/[^\S\n]+/gu," ");
+  const blocked=instructions.test(text) || instructions.test(normalized);
+  const clauses=blocked?[]:normalized.split(/(?<=[!?;\n])|(?<!\d)[.,]|[.,](?!\d)|\s+(?:but|но|бірақ)\s+/iu).map(c=>c.trim()).filter(Boolean);
+  if(blocked) conflicts.add("description");
   for(const clause of clauses) {
     if(instructions.test(clause)||uncertain.test(clause)) { conflicts.add("description"); continue; }
-    for(const [type,re] of categories) if(re.test(clause) && !(type==="cold_exposure" && rules.coldExposure[1].test(clause))) types.add(type);
-    const range=/(?:\d+\s*(?:[-–—…]|to|or|до|или|немесе)\s*\d+|(?:about|around|approximately|примерно|около|шамамен)\s*\d+)\s*(?:people|persons|человека?|адам)(?!\p{L})/iu;
+    for(const [type,re] of categories) {
+      const match=clause.match(re);
+      if(!match || (type==="cold_exposure" && rules.coldExposure[1].test(clause))) continue;
+      if(type==="blocked_road" || type==="power_outage") {
+        const prefix=clause.slice(0,match.index);
+        if(/(?:\bno|\bnot|\bwithout|не|нет) (?:a |an )?$/iu.test(prefix) ||
+           /(?:\brestored\b|\bback on\b|\bover\b|\breopened\b|снова открыта|восстановлено|қайта ашылды|қайта қосылды)/iu.test(clause)) {
+          conflicts.add("category");
+          continue;
+        }
+      }
+      types.add(type);
+    }
+    const range=/(?:\d+\s*(?:[.,/–—…-]|to|or|до|или|немесе)\s*\d+|(?:about|around|approximately|at least|up to|примерно|около|не менее|до|шамамен|кемінде)\s*\d+)\s*(?:people|persons|человека?|адам)(?!\p{L})/iu;
     if(range.test(clause)) conflicts.add("peopleCount");
-    for(const match of clause.matchAll(/(?<![\d.–—-])(\d{1,3})\s*(?:people|persons|человека?|адам)(?!\p{L})/giu)) {
+    for(const match of clause.matchAll(/(?<![\p{L}\d.,/–—-])(\d{1,3})\s*(?:people|persons|человека?|адам)(?!\p{L})/giu)) {
       counts.add(Number(match[1]));
       (evidence.peopleCount??=[]).push(match[0]);
     }
@@ -61,7 +75,7 @@ export function extractLocal(text:string):ParsedReport {
   else facts.peopleCount=[...counts][0]??null;
   for(const key of flagNames) if(conflicts.has(key)) facts[key]=null;
   if(types.size>1) conflicts.add("category");
-  const category=types.size===1?[...types][0]:"other";
+  const category=types.size===1 && !conflicts.has("category")?[...types][0]:"other";
   const missingFields=Object.entries(facts).filter(([,v])=>v===null).map(([k])=>k);
   if(category==="other") missingFields.push("category");
   return {...facts,category,missingFields,evidence,clarify:[...conflicts]};

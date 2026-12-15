@@ -1,6 +1,6 @@
 import { simulate } from "@/server/intelligence/simulator";
-import { optimize, eligible, relationships } from "@/server/intelligence/coordination";
-import { simulationInput } from "@/contracts/simulation";
+import { planExercise, eligible, relationships } from "@/server/intelligence/coordination";
+import { simulationInput, type SimulationInput } from "@/contracts/simulation";
 import { extractLocal } from "@/contracts/extraction";
 import { assess } from "@/server/intelligence/risk";
 import { facts } from "@/contracts";
@@ -76,14 +76,16 @@ export function chain(hours: number, outage: boolean) {
   return { incidents, links: relationships(incidents).cascades };
 }
 
-export function compare(hours: number, count: number) {
+export const settings = ["blizzard", "blackout", "highway", "heating", "stranded", "town"] as const;
+export function compare(hours: number, count: number, scenario: SimulationInput["scenario"] = "blizzard") {
   const { incidents, resources } = simulate(
-    simulationInput.parse({ scenario: "blizzard", incidentCount: 96, hours }),
+    simulationInput.parse({ scenario, incidentCount: 96, hours, outage: scenario === "blizzard" || scenario === "blackout" }),
   );
   const team = Array.from({ length: count }, (_, n) => ({
     ...resources[n % 3],
     id: "team-" + n,
     latitude: 51.16 + n * 0.003,
   }));
-  return { ...optimize(incidents, team), incidents };
+  const { optimization, priorityFirst } = planExercise(incidents, team);
+  return { ...optimization, priority: priorityFirst(), incidents, team };
 }

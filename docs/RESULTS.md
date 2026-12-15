@@ -11,7 +11,7 @@
 
 ## Reproducible measurements
 
-Run `npx vitest run tests/evaluation.test.ts tests/upgrade.test.ts --reporter=verbose --silent=false` on Node 22. The tests print raw counts and time both allocation plans together. Timing varies with load.
+Run `npx vitest run tests/evaluation.test.ts tests/upgrade.test.ts tests/plans.test.ts --reporter=verbose --silent=false --disableConsoleIntercept` on Node 22. The tests print raw counts and verify the entire [results table](../public/plans.csv). Timing varies with load.
 
 ### Local extraction
 
@@ -22,12 +22,31 @@ The original 30 synthetic situations have parallel English, Russian and Kazakh t
 | 90 development examples | 90/90 | 90/90 | 60/60 | 60/60 | 660/660 | 0/90 |
 | 18 additional examples on first run | 9/18 | 12/18 | 18/21 | 18/18 | 123/126 | 0/18 |
 | Same 18 after count fix | 12/18 | 12/18 | 18/18 | 18/18 | 126/126 | 0/18 |
+| Same 18 after outage and closure rules | 18/18 | 18/18 | 18/18 | 18/18 | 126/126 | 0/18 |
 
-Each language had identical counts. All nine original contradictions requested clarification. The first additional run treated the upper endpoint of a range as an exact headcount. Ranges now prompt review. Six indirect references to power outages or road closures still default to other. The examples are correlated, small and partly tuned. They provide regression evidence only. These figures cover the local rules.
+Each language had identical counts. All nine original contradictions requested clarification. The first additional run treated the upper endpoint of a range as an exact headcount. Ranges now prompt review. Six references to power outages or road closures initially defaulted to other. We added patterns for these descriptions in all three languages. For example, “The lights went out on our whole block” suggests a power outage while “The lights went out on my desk” stays unclassified. These small, correlated examples helped tune the rules. The counts show regression coverage only. Performance on independent reports remains unknown.
 
 ### Assignment comparison
 
-The regression builds 96 synthetic blizzard incidents after 12 hours and 36 candidate teams by replicating the three simulator crew types with deterministic location offsets. The interactive scenario itself offers three teams. Both strategies use the same eligible edges and one assignment per available crew.
+Select **Blackout · 12** in [the planner](https://winterguard.vercel.app/demo?step=3). The exercise uses the same 96 reports, 12 crews and eligibility checks for every strategy. Coverage means a simulated assignment. It says nothing about arrival or outcome.
+
+| Policy at 12 hours | Urgent assigned | All assigned | Sum of straight-line km |
+| --- | ---: | ---: | ---: |
+| Closest eligible pair, repeated | 0/7 | 12 | 6.90 |
+| Highest priority, then closest eligible crew | 4/7 | 12 | 18.49 |
+| WinterGuard maximum-weight matching | 6/7 | 12 | 22.74 |
+
+Only four professional crews can cover the five urgent power and heating reports. Two urgent cold exposure reports can also use the other professional crews. Assigning flexible calls first to the nearest specialists can exhaust those specialists. Matching across the queue covers two more urgent calls than priority first at a cost of 4.25 extra straight-line km. One urgent report remains unassigned.
+
+#### Where a simpler rule works
+
+The [36 deterministic cases](../public/plans.csv) combine six scenarios (blizzard, blackout, highway, heating, stranded vehicles and town), two clock settings (12 and 36 hours) and three crew counts (3, 12 and 36). Each case uses 96 reports. The generator cycles through fixed categories and crew types, with a common weather setting and related locations. Blizzard includes an initial power outage. These cases share assumptions and are not independent field trials.
+
+WinterGuard covered more urgent reports than distance alone in all 36 cases. Against the stronger priority-first rule it tied in 34 and improved in two (blackout and heating, both at 12 hours with 12 crews). With only three crews in the 12-hour blizzard, both covered two urgent reports and priority first used 7.73 km versus 10.76 km for WinterGuard. The weighted objective can favor higher scores within a priority band over shorter distance. It does not guarantee the shortest trip or maximum urgent coverage for every possible input.
+
+#### Original video example
+
+The video compares two strategies on 96 synthetic blizzard incidents after 12 hours and 36 candidate teams by replicating the three simulator crew types with deterministic location offsets. The updated planner includes a third policy. Priority first covers all seven urgent reports here too, with 89.27 km compared with 69.91 km for matching. Each available crew can take at most one report.
 
 | Strategy | Covered | Urgent covered | Unassigned | Utility | Known straight-line km |
 | --- | --- | --- | --- | --- | --- |

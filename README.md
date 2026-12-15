@@ -8,7 +8,9 @@ Citizens submit confirmed reports. Coordinators review weather-aware priority re
 
 [Open the interactive exercise](https://winterguard.vercel.app/demo) · [Watch the 4-minute demo](https://winterguard.vercel.app/watch) · [Try the planner](https://winterguard.vercel.app/demo?step=3) · [Review the measurements](docs/RESULTS.md)
 
-No login or setup required. Try the offline toggle, reconnect, assign a crew and close the case. Switch to the blackout and advance three hours. In the planner, compare urgent coverage and straight-line distance, then reduce the number of teams. The public exercise and workspace controls support English, Russian and Kazakh. User text and team names stay as entered. Some technical details and server errors remain in English.
+**Try the hard case in 30 seconds.** Open [Compare teams](https://winterguard.vercel.app/demo?step=3) and select **Blackout · 12**. Would giving every urgent report its nearest eligible crew be enough? Compare the three grids. The same 12 crews cover 0, 4 or 6 of 7 urgent reports. The last report still waits. [See all 36 synthetic runs](public/plans.csv) and [how to reproduce them](docs/RESULTS.md).
+
+No login or setup required. Try the offline toggle, reconnect, assign a crew and close the case. Switch to the blackout and advance three hours. The public exercise and workspace controls support English, Russian and Kazakh. User text and team names stay as entered. Some technical details and server errors remain in English.
 
 The public exercise uses a single in-memory tab and resets on reload. It runs the shared extraction, priority, relationship, eligibility and matching rules on fictional inputs. The separate team workspace has authentication, real database writes, Realtime and persistent offline retries. It is for configured exercise accounts only.
 
