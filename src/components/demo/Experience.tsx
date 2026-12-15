@@ -12,10 +12,14 @@ import {
   WifiOff,
   Zap,
   House,
+  Trophy,
+  Map as MapIcon,
   Wind,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { WinterScene } from "./WinterScene";
+import { Challenge } from "./Round";
+import { Storm } from "./Storm";
 import { compare, chain, review, samples, settings } from "./model";
 import type { Category } from "@/contracts";
 
@@ -58,6 +62,8 @@ export function Experience({
     t("Report & respond", "От заявки до помощи", "Өтініш пен көмек"),
     t("Power failure", "Каскад аварий", "Апаттар тізбегі"),
     t("Compare teams", "Выбор бригад", "Топтарды салыстыру"),
+    t("60s challenge", "Игра на 60 с", "60 с сынақ"),
+    t("Storm map", "Карта бури", "Боран картасы"),
   ];
   const choose = t("Try interactive demo", "Начать демонстрацию", "Демоны бастау");
   const langLink = lang ? "?lang=" + codes[lang] : "";
@@ -116,6 +122,9 @@ export function Experience({
                     {choose}
                     <ArrowRight size={18} />
                   </Link>
+                  <Link href={"/demo?step=4&lang=" + codes[lang]} className={option + " min-h-12"}>
+                    <Trophy size={17} className="text-review"/>{stages[3]}
+                  </Link>
                   <Link href={"/watch" + langLink} className={option + " min-h-12"}>
                     {t("Watch film", "Смотреть видео", "Бейнені көру")} · 4:25
                   </Link>
@@ -167,9 +176,9 @@ export function Experience({
               </div>
             </>
           )}
-          <nav className="grid gap-2 sm:grid-cols-3">
+          <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             {stages.map((stage, i) => {
-              const Icon = [Users, Zap, ChartNoAxesCombined][i];
+              const Icon = [Users, Zap, ChartNoAxesCombined, Trophy, MapIcon][i];
               const content = (
                 <>
                   <Icon size={18} />
@@ -209,6 +218,10 @@ export function Experience({
               <section hidden={tab !== 2}>
                 <Planner t={t} />
               </section>
+              <section hidden={tab !== 3}>
+                <Challenge t={t} next={() => setTab(4)} />
+              </section>
+              {tab === 4 && <Storm t={t} next={() => setTab(3)} />}
             </div>
           )}
         </div>
@@ -723,6 +736,21 @@ function Planner({ t }: { t: T }) {
       <a className="mt-3 inline-flex text-sm text-ice-300 underline underline-offset-4" href="/plans.csv" download>
         {t("Download all 36 test runs", "Скачать все 36 результатов", "36 сынақ нәтижесін жүктеу")} · CSV
       </a>
+      <section className="mt-6 rounded-xl border border-line-strong bg-navy-950 p-4">
+        <h3 className="text-lg font-semibold">{t("Across 1,000 synthetic storms", "1000 учебных сценариев", "1000 оқу сценарийі")}</h3>
+        <p className={muted}>{t("How often did WinterGuard cover more urgent calls? Each run changes weather, reports and available crews.",
+          "Как часто WinterGuard охватывал больше срочных заявок? В каждом испытании менялись погода, заявки и доступные бригады.",
+          "WinterGuard қанша рет көбірек шұғыл өтініш қамтыды? Әр сынақта ауа райы, өтініштер мен бос топтар өзгерді.")}</p>
+        {[947,191].map((wins,i)=><div className="mt-4" key={i}>
+          <div className="flex flex-wrap justify-between gap-2 text-sm"><b>{policies[i]}</b>
+            <span>{wins} {t("more","лучше","артық")} · {1000-wins} {t("tied","ничьих","тең")} · 0 {t("fewer","хуже","кем")}</span></div>
+          <div aria-hidden className="mt-2 h-2 overflow-hidden rounded-full bg-navy-700"><div className="h-full bg-ice-300" style={{width:wins/10+"%"}}/></div>
+        </div>)}
+        <p className={muted+" mt-4"}>{t("In 129 runs the matched crews travelled farther in straight lines than priority first. These are simulations, not travel forecasts.",
+          "В 129 случаях расстояние по прямой было больше, чем при выборе по приоритету. Реальное время поездки неизвестно.",
+          "129 сынақта түзу қашықтық басымдық әдісінен ұзын болды. Нақты жол уақыты белгісіз.")}</p>
+        <a className="mt-2 inline-block text-sm text-ice-300 underline" href="/trials.csv" download>{t("Download 1,000 runs","Скачать 1000 испытаний","1000 сынақты жүктеу")} · CSV</a>
+      </section>
     </div>
   );
 }

@@ -59,7 +59,8 @@ test("visitor can complete the public exercise without accounts or API access", 
   await page.getByRole("combobox").selectOption("town");
   await expect(page.getByText(/30.41 km/)).toBeVisible();
   await click("Blizzard · 36");
-  await expect(page.getByRole("link", {name: /CSV/})).toHaveAttribute("href", "/plans.csv");
+  await expect(page.getByRole("link", {name: /36 test runs/})).toHaveAttribute("href", "/plans.csv");
+  await expect(page.getByRole("link", {name: /1,000 runs/})).toHaveAttribute("href", "/trials.csv");
   await fits();
   await page.getByRole("slider").first().press("Home");
   await expect(page.getByText(/5.74 km/)).toHaveCount(0);

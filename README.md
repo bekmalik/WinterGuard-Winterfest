@@ -6,6 +6,12 @@ Citizens submit confirmed reports. Coordinators review weather-aware priority re
 
 ## For judges
 
+**[Can you beat WinterGuard?](https://winterguard.vercel.app/demo?step=4)** Take 60 seconds or play untimed. Choose crews for seven urgent reports during a blackout. Open the other 89 reports or fill spare crews on routine calls. Finish to see both plans, including the assignments you missed. The game ranks urgent coverage first, total coverage second and shorter straight-line distance third. The algorithm also values waiting time and priority within each band, so you can win.
+
+**[Play the storm](https://winterguard.vercel.app/demo?step=5)** walks through five hours on an illustrated district map. Change the bridge closure and backup heating, then revisit noon. The scripted van movement illustrates the two routes. Arrival time is fixed in both branches.
+
+**[Explore 1,000 trials](public/trials.csv)** with a reproducible test for every row. Against priority first, matching covered more urgent reports in 191 trials and tied in 809. Its summed straight-line distance was longer in 129 trials. [Read the methods and limits](docs/RESULTS.md).
+
 [Open the interactive exercise](https://winterguard.vercel.app/demo) · [Watch the 4-minute demo](https://winterguard.vercel.app/watch) · [Try the planner](https://winterguard.vercel.app/demo?step=3) · [Review the measurements](docs/RESULTS.md)
 
 **Try the hard case in 30 seconds.** Open [Compare teams](https://winterguard.vercel.app/demo?step=3) and select **Blackout · 12**. Would giving every urgent report its nearest eligible crew be enough? Compare the three grids. The same 12 crews cover 0, 4 or 6 of 7 urgent reports. The last report still waits. [See all 36 synthetic runs](public/plans.csv) and [how to reproduce them](docs/RESULTS.md).
@@ -39,6 +45,8 @@ Contest report suggestions use on-device rules. Cloud extraction is disabled eve
 | Route | Account |
 | --- | --- |
 | `/` | Public introduction |
+| `/demo?step=4` | Public challenge with optional timer |
+| `/demo?step=5` | Public interactive storm map |
 | `/signin` | Sign in |
 | `/report` | Citizen reporting and unsent drafts |
 | `/report/track?id=...` | Citizen progress and audit history |

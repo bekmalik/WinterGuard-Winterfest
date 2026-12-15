@@ -11,6 +11,31 @@
 
 ## Reproducible measurements
 
+### Judge challenge
+
+[Play a round](https://winterguard.vercel.app/demo?step=4). Everyone gets the same 12-hour blackout input as the planner. Each human choice is checked against the same eligibility rules as the solver. Each crew and each call may appear once. The optional fill button repeatedly chooses the closest eligible pair among unused crews and **routine** reports. It never handles an urgent report. All assignments remain local to the exercise.
+
+The game ranks plans by urgent reports covered, then total reports covered, then lower summed straight-line distance. Each distance is rounded to 0.01 km before summing. The matching solver uses a different objective that includes score and wait time. A player can beat it on the game's ranking. The test in [challenge.test.ts](../tests/challenge.test.ts) demonstrates one such plan. The round starts only on request, and untimed practice uses identical rules.
+
+### Five-hour replay
+
+[Open the map](https://winterguard.vercel.app/demo?step=5). The story starts at 08:00. Closing the north crossing at 09:00 changes the van's path. The east district loses power at 10:00. Without backup heat, heating fails at 11:00 and a cold exposure call follows at noon. Switching on backup heat removes those two scripted events. In both branches the vehicle arrives at 13:00. These are illustrative assumptions, with no real road, weather or dispatch data.
+
+### 1,000 seeded trials
+
+[Download the CSV](../public/trials.csv) or inspect [the generator and checks](../tests/trials.test.ts). After installing dependencies, run `npx vitest run tests/trials.test.ts` on Node 22. Each seed from 1 through 1,000 has its own test. The full run also compares the generated table with the published CSV. To replay only seed 42, run `npx vitest run tests/trials.test.ts -t "seed 42$"`.
+
+The generator cycles through six categories of storm scenarios. A deterministic pseudo-random stream varies the number of reports (24–96), crew count (3–36), crew type and availability, positions, report ages, explicit warning probability, injury flags, wind and temperature. The same synthetic queue and crews are used for all three plans in each run. A trial checks eligibility, unique assignments, coverage, summed distance and that the matched plan scores at least as high as both greedy plans on the weighted objective.
+
+| Comparison by urgent reports assigned | More with WinterGuard | Same count | Fewer with WinterGuard |
+| --- | ---: | ---: | ---: |
+| Nearest eligible pair first | 947 | 53 | 0 |
+| Priority first, then nearest eligible crew | 191 | 809 | 0 |
+
+Against priority first, summed distance was shorter in 815 cases, equal in 56 and longer in 129. The number and mix of assignments can differ. The exercise does not estimate route lengths or lives saved. These trials share a generator, eligibility policy and scoring assumptions. They cannot establish an advantage on real incidents or rule out worse results on other inputs. The separate 36-case table below uses fixed positions and counts.
+
+### Language and fixed-plan tests
+
 Run `npx vitest run tests/evaluation.test.ts tests/upgrade.test.ts tests/plans.test.ts --reporter=verbose --silent=false --disableConsoleIntercept` on Node 22. The tests print raw counts and verify the entire [results table](../public/plans.csv). Timing varies with load.
 
 ### Local extraction

@@ -9,7 +9,7 @@ export default async function Demo({
   return (
     <Experience
       language={lang === "kk" ? 2 : lang === "ru" ? 1 : lang === "en" ? 0 : undefined}
-      start={step === "3" ? 2 : step === "2" ? 1 : 0}
+      start={step && /^[1-5]$/.test(step) ? Number(step) - 1 : 0}
     />
   );
 }
