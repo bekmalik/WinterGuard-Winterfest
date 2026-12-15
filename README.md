@@ -1,5 +1,9 @@
 # WinterGuard
 
+**[Volunteer for a 60-second usability test · 18+](https://winterguard.vercel.app/demo?mode=pilot&lang=en)** · [Қазақша](https://winterguard.vercel.app/demo?mode=pilot&lang=kk) · [Русский](https://winterguard.vercel.app/demo?mode=pilot&lang=ru)
+
+We are inviting 10–20 adults to try one fictional winter exercise before reading the hints below. No account, payment or real emergency information required. You can stop at any time. If you want your first round included, choose a clarity rating and the hardest step, check the consent box and press **Send result**. Please keep codes and personal details out of public comments. We will report group statistics only. The pilot closes when the sample is collected or on 20 December 2026 at 12:00 UTC, whichever comes first.
+
 Winter emergency reporting and coordination prototype for Hackstead: Winterfest. Use synthetic data for demonstrations.
 
 Citizens submit confirmed reports. Coordinators review weather-aware priority recommendations and assign eligible teams. Responders accept, start and resolve tasks. Supabase Auth, PostgreSQL RLS and Realtime scope updates to authorized participants.

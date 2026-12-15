@@ -1,19 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { blackout, score, rank } from "../src/components/demo/challenge";
+import { parsePilot as parse } from "../src/server/pilot";
 
-const board=blackout(), baseline=score(board,board.machine);
-function parse(line:string){
-  const parts=/^WG1\/(stop|timer|finish)\/([1-5])\/([0-5])\/(-|[0-9a-z]{1,2}\.[0-9ab](?:,[0-9a-z]{1,2}\.[0-9ab]){0,11})$/.exec(line);
-  if(!parts) throw Error("Check the pilot code format");
-  const [,end,rating,difficulty,data]=parts;
-  const plan=data==="-"?[]:data.split(",").map(pair=>{
-    const [call,crew]=pair.split(".").map(x=>Number.parseInt(x,36));
-    return {call,crew};
-  });
-  const result=score(board,plan);
-  return {end, rating:Number(rating), difficulty:Number(difficulty), covered:result.covered, win:rank(result,baseline)>0};
-}
 it("recomputes pilot coverage without trusting a submitted score",()=>{
   expect(parse("WG1/stop/4/2/k.6")).toMatchObject({end:"stop",covered:1,win:false});
   expect(parse("WG1/timer/1/0/-").covered).toBe(0);

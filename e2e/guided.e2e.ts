@@ -48,9 +48,27 @@ test("optional pilot feedback stays in the page and resets",async({page})=>{
   await page.getByRole("combobox").last().selectOption("2");
   await expect(page.getByLabel("Result code")).toHaveValue("WG1/stop/4/2/k.6");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect(requests).toEqual([]);
+  const send=btn("Send result");
+  await expect(send).toBeDisabled();
+  await page.getByRole("checkbox").check();
+  await page.getByRole("combobox").first().selectOption("5");
+  await expect(send).toBeDisabled();
+  const receipts:string[]=[];
+  await page.route("**/api/pilot",async route=>{
+    const data=route.request().postDataJSON();
+    receipts.push(data.requestId);
+    await route.fulfill({status:receipts.length===1?503:200,json:{received:receipts.length>1}});
+  });
+  await page.getByRole("checkbox").check();
+  await send.click();
+  await btn("Retry").click();
+  await expect(page.getByText("Received. Thank you!")).toBeVisible();
+  expect(receipts).toHaveLength(2);
+  expect(receipts[0]).toBe(receipts[1]);
   await btn("Play again").click();
   await expect(page.getByLabel("Result code")).toHaveCount(0);
-  expect(requests).toEqual([]);
+  expect(requests).toEqual(["POST","POST"]);
 });
 
 test("English captions load on the three-minute film",async({page})=>{
