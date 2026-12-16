@@ -101,58 +101,62 @@ We left different calls waiting. The
 planner also weighs waiting time and
 priority.
 
-00:01:55.400 --> 00:01:59.144
-Let's rewind to eight in the morning.
-Watch the van.
+00:01:55.400 --> 00:01:57.522
+What happens to the seventh call?
 
-00:02:00.300 --> 00:02:03.339
-Snow closes the north bridge. The van
+00:01:57.522 --> 00:02:00.644
+Let's follow two plans through the
+same blackout.
 
-00:02:03.339 --> 00:02:06.539
-heads south. The east side loses
-power.
+00:02:02.200 --> 00:02:04.803
+Priority first assigns four urgent
 
-00:02:06.600 --> 00:02:11.619
-The heating fails. By noon, someone
-reports cold exposure.
+00:02:04.803 --> 00:02:09.933
+calls. Winter Guard assigns six. Each
+map has the same twelve crews.
 
-00:02:12.200 --> 00:02:16.454
-Both routes end at one. These are
-scripted arrival times.
+00:02:10.400 --> 00:02:13.220
+Close the north bridge. Crews have to
 
-00:02:18.400 --> 00:02:20.521
-Backup heat removes two possible
+00:02:13.220 --> 00:02:17.153
+cross farther south. Watch the arrival
+times change.
 
-00:02:20.521 --> 00:02:23.734
-links. Open the bridge and the route
-changes too.
+00:02:17.700 --> 00:02:20.560
+At fifteen minutes, both clocks stop.
 
-00:02:25.500 --> 00:02:29.439
-Would picking the closest crews first
-work across the whole district?
+00:02:20.560 --> 00:02:24.098
+Review the next available crews, then
+confirm.
 
-00:02:31.700 --> 00:02:34.183
-In the blackout, the nearest pairs
+00:02:24.500 --> 00:02:26.605
+Each crew finishes its job before
 
-00:02:34.183 --> 00:02:37.944
-cover zero urgent calls. Priority
-first covers four.
+00:02:26.605 --> 00:02:30.259
+leaving for the next call. Green means
+a crew has arrived.
 
-00:02:38.800 --> 00:02:41.451
-Winter Guard covers six. It considers
+00:02:32.600 --> 00:02:34.983
+We add up the minutes each urgent call
 
-00:02:41.451 --> 00:02:45.078
-eligible pairs together, but distance
-can increase.
+00:02:34.983 --> 00:02:38.284
+waited. These are fictional streets
+and travel times.
 
-00:02:45.600 --> 00:02:50.555
-Across a thousand simulated storms, we
-beat priority first on urgent coverage
+00:02:40.000 --> 00:02:42.538
+We also tested initial assignments in
 
-00:02:50.555 --> 00:02:53.668
-in a hundred and ninety-one. The rest
-were ties.
+00:02:42.538 --> 00:02:46.278
+a thousand synthetic storms. Ten had
+no urgent reports.
 
-00:02:55.100 --> 00:02:58.994
-Try it yourself. Which call would you
-leave waiting?
+00:02:47.000 --> 00:02:51.254
+In the rest, Winter Guard covered
+every urgent call in three hundred
+
+00:02:51.254 --> 00:02:55.693
+twenty-seven scenarios. Priority first
+did it in two hundred sixty-two.
+
+00:02:56.600 --> 00:02:58.619
+Who will you send next?
