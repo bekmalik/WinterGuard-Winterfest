@@ -17,11 +17,21 @@
 
 The game ranks plans by urgent reports covered, then total reports covered, then lower summed straight-line distance. Each distance is rounded to 0.01 km before summing. The matching solver uses a different objective that includes score and wait time. A player can beat it on the game's ranking. The test in [challenge.test.ts](../tests/challenge.test.ts) demonstrates one such plan. The round starts only on request, and untimed practice uses identical rules.
 
+### The Seventh Call
+
+[Compare two maps](https://winterguard.vercel.app/demo?step=6&lang=en) or finish a round and continue with your actual picks. Both maps use the same seven urgent reports, twelve crews and skills. Priority first and WinterGuard start at four and six urgent assignments. A player's partial plan stays partial. The original score is final and the follow-up never changes it.
+
+Both plans use the same fictional grid, independent of the straight-line distances used for the first round. On opposite banks, choose the shorter available bridge path. Same-bank trips require no crossing. A trip takes one minute or the path length divided by 20 map units per minute rounded up, whichever is greater. Each job then occupies the crew for eight minutes. These are illustrative constants. The bridge control restarts both runs with the new crossing availability.
+
+At minute 15 the clocks stop. Review the proposed departure and arrival times before confirming. The simulation repeatedly selects the earliest eligible arrival for an unassigned urgent report, breaking ties by report and crew number. A crew must finish its previous assignment, including routine work, before leaving its last site. The new queue uses the same rule on both sides. Total wait adds the minutes each urgent report has spent waiting since the start, stopping at arrival. It excludes pre-existing report age and is unrelated to medical outcomes. Nothing is dispatched or written to the pilot.
+
 ### Five-hour replay
 
-[Open the map](https://winterguard.vercel.app/demo?step=5). The story starts at 08:00. Closing the north crossing at 09:00 changes the van's path. The east district loses power at 10:00. Without backup heat, heating fails at 11:00 and a cold exposure call follows at noon. Switching on backup heat removes those two scripted events. In both branches the vehicle arrives at 13:00. These are illustrative assumptions, with no real road, weather or dispatch data.
+[Open the map](https://winterguard.vercel.app/demo?step=5). At 09:00 the van leaves. The detour takes 240 minutes. The direct route takes proportionally less time at the same speed, rounded up to a minute. The east district loses power at 10:00. Without backup heat, heating fails at 11:00 and a cold exposure call follows at noon. Switching on backup heat removes those two scripted events. This five-hour illustration is separate from the two-plan exercise and uses no real road, weather or dispatch data.
 
 ### 1,000 seeded trials
+
+Ten runs had no urgent reports. Among the remaining 990, all urgent reports received assignments in 327 runs with WinterGuard and 262 with priority first. The increase is 65 scenarios, 6.6 percentage points or 24.8% relative to 262. Of the 191 runs with higher urgent coverage, summed straight-line distance decreased in 147 and increased in 44. Assignment counts can differ. See [the CSV checks and replay invariants](../tests/replay.test.ts). These measurements concern initial assignments only. The new travel model was not part of the 1,000 trials.
 
 [Download the CSV](../public/trials.csv) or inspect [the generator and checks](../tests/trials.test.ts). After installing dependencies, run `npx vitest run tests/trials.test.ts` on Node 22. Each seed from 1 through 1,000 has its own test. The full run also compares the generated table with the published CSV. To replay only seed 42, run `npx vitest run tests/trials.test.ts -t "seed 42$"`.
 

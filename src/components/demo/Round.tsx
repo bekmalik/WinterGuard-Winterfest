@@ -4,6 +4,7 @@ import {useEffect, useMemo, useRef, useState} from "react";
 import {ArrowRight, Check, Timer, Trophy, Zap, Snowflake, Flame, RotateCcw} from "lucide-react";
 import {assign, badge, blackout, ceiling, code, fillRoutine, rank, score, type Pick} from "./challenge";
 import { Feedback } from "./Feedback";
+import { Seventh } from "./Seventh";
 
 export type Translate = (en:string, ru:string, kk:string) => string;
 const button="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line-strong px-4 py-2 text-sm font-semibold hover:bg-navy-700 disabled:opacity-40";
@@ -24,6 +25,7 @@ export function Challenge({t, next, guided}: { t:Translate; next:()=>void; guide
   const [stopped,setStopped] = useState(false);
   const [left,setLeft] = useState(60);
   const [routine,setRoutine] = useState(false);
+  const [continuePlan,setContinuePlan]=useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const human=score(board,plan), machine=score(board,board.machine);
   const result=rank(human,machine);
@@ -34,7 +36,7 @@ export function Challenge({t, next, guided}: { t:Translate; next:()=>void; guide
     if(isGuided) panel.current?.scrollIntoView({block:"start"});
   },[isGuided]);
   const start=(timed:boolean)=>{
-    setPlan([]); setLeft(60); setRoutine(false);
+    setPlan([]); setLeft(60); setRoutine(false); setContinuePlan(false);
     setDeadline(timed?Date.now()+60000:0);
     setPhase("play");
     panel.current?.scrollIntoView({block:"start"});
@@ -160,6 +162,8 @@ export function Challenge({t, next, guided}: { t:Translate; next:()=>void; guide
         <p className="mt-2 text-sm">{released ? t("One change lifts your coverage ceiling. Release","Чтобы увеличить возможный охват, освободите","Қамту шегін арттыру үшін мына топты босатыңыз")+ " "+badge(released.crew)+" · "+code(released.call)+" ("+limit+" → "+(limit+1)+")" :
           t("Maximum reachable with your assignments","Максимум при ваших назначениях","Осы жоспармен ең көбі")+" · "+limit+"/7"}</p>
       </div>}
+      {!guided?.pilot && (continuePlan?<Seventh t={t} player={plan}/>:<button className={primary} onClick={()=>setContinuePlan(true)}>
+        {t("The Seventh Call · continue your plan","Седьмая заявка · продолжить","Жетінші шақырту · жалғастыру")} <ArrowRight size={17}/></button>)}
       <p className={hint}>{rules}</p>
       <p>{t("Only four B crews can take the five urgent power and heating calls. Use A crews for cold exposure. WinterGuard also values wait and priority scores, so a shorter plan can beat it in this game.",
         "Для пяти срочных аварий со светом и отоплением есть лишь четыре бригады B. Для людей на морозе выбирайте A. WinterGuard также учитывает ожидание и баллы приоритета, поэтому в игре можно победить за счёт меньшего расстояния.",

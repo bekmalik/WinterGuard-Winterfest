@@ -20,6 +20,7 @@ import { Logo } from "@/components/ui/Logo";
 import { WinterScene } from "./WinterScene";
 import { Challenge } from "./Round";
 import { Storm } from "./Storm";
+import { Seventh } from "./Seventh";
 import { Briefing } from "./Briefing";
 import { compare, chain, review, samples, settings } from "./model";
 import type { Category } from "@/contracts";
@@ -67,6 +68,7 @@ export function Experience({
     t("Compare teams", "Выбор бригад", "Топтарды салыстыру"),
     t("60s challenge", "Игра на 60 с", "60 с сынақ"),
     t("Storm map", "Карта бури", "Боран картасы"),
+    t("The Seventh Call","Седьмая заявка","Жетінші шақырту"),
   ];
   const choose = t("Try interactive demo", "Начать демонстрацию", "Демоны бастау");
   const langLink = lang ? "?lang=" + codes[lang] : "";
@@ -180,9 +182,9 @@ export function Experience({
               </div>
             </>
           )}
-          <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
             {stages.map((stage, i) => {
-              const Icon = [Users, Zap, ChartNoAxesCombined, Trophy, MapIcon][i];
+              const Icon = [Users, Zap, ChartNoAxesCombined, Trophy, MapIcon, Radio][i];
               const content = (
                 <>
                   <Icon size={18} />
@@ -226,6 +228,7 @@ export function Experience({
                 <Challenge t={t} next={() => setTab(4)} />
               </section>
               {tab === 4 && <Storm t={t} next={() => setTab(3)} />}
+              {tab === 5 && <Seventh t={t} />}
             </div>
           )}
           </>}
@@ -743,6 +746,9 @@ function Planner({ t }: { t: T }) {
       </a>
       <section className="mt-6 rounded-xl border border-line-strong bg-navy-950 p-4">
         <h3 className="text-lg font-semibold">{t("Across 1,000 synthetic storms", "1000 учебных сценариев", "1000 оқу сценарийі")}</h3>
+        <p className="mt-3 text-ice-200">{t("All urgent calls assigned in 327 of 990 storms with urgent reports, versus 262 for priority first. That’s 65 more scenarios (+24.8% relative).",
+          "Из 990 сценариев со срочными заявками все срочные получили бригаду в 327 случаях против 262 по приоритету. Разница 65 сценариев (+24,8% относительно 262).",
+          "Шұғыл өтініші бар 990 сценарийдің 327-сінде барлық шұғыл өтінішке топ бөлінді. Басымдық әдісінде 262. Айырма 65 сценарий (+24,8%).")}</p>
         <p className={muted}>{t("How often did WinterGuard cover more urgent calls? Each run changes weather, reports and available crews.",
           "Как часто WinterGuard охватывал больше срочных заявок? В каждом испытании менялись погода, заявки и доступные бригады.",
           "WinterGuard қанша рет көбірек шұғыл өтініш қамтыды? Әр сынақта ауа райы, өтініштер мен бос топтар өзгерді.")}</p>

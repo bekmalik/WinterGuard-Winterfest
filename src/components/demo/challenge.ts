@@ -8,17 +8,17 @@ export const code = (call: number) => "#" + String(call + 1).padStart(2, "0");
 export const badge = (crew: number) => ["A","B","V"][crew % 3] + (1 + Math.floor(crew / 3));
 
 export function blackout() {
-  const { incidents, team, recommended } = compare(12, 12, "blackout");
+  const { incidents, team, recommended, priority } = compare(12, 12, "blackout");
   const choices = incidents.map(i => team.flatMap((r, crew) => eligible(i, r)
     ? [{ crew, metres: Math.round(distanceKm(i, r)! * 100) * 10 }] : [])
     .sort((a,b) => a.metres - b.metres || a.crew - b.crew));
-  const machine = recommended.pairs.map(p => ({
+  const picks = (plan: typeof recommended) => plan.pairs.map(p => ({
     call: incidents.findIndex(i => i.id === p.incidentId),
     crew: team.findIndex(t => t.id === p.resourceId),
   }));
   const order = incidents.map((_, call) => call).sort((a,b) =>
     Number(urgent(incidents[b])) - Number(urgent(incidents[a])) || a-b);
-  return { incidents, team, choices, machine, order };
+  return { incidents, team, choices, machine:picks(recommended), priority:picks(priority), order };
 }
 
 export function assign(board: Board, plan: Pick[], next: Pick) {

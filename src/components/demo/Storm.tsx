@@ -3,6 +3,7 @@
 import {useState, useEffect} from "react";
 import {ArrowRight, Pause, Play, RotateCcw, Snowflake, Zap, Flame, Wind, Truck, Construction} from "lucide-react";
 import type {Translate} from "./Round";
+import {lengthOf} from "./replay";
 
 type Point = [number, number];
 const direct: Point[] = [[80,236],[168,236],[168,180],[512,180],[512,110],[564,110]];
@@ -10,6 +11,7 @@ const detour: Point[] = [[80,236],[168,236],[168,288],[436,288],[436,180],[512,1
 const events = [[80,236],[310,180],[432,72],[512,180],[564,110],[564,110]] as const;
 const byHour = [Snowflake, Construction, Zap, Flame, Wind, Truck];
 const pad=(hour:number) => String(hour+8).padStart(2,"0")+":00";
+const duration=(path:Point[])=>Math.ceil(240*lengthOf(path)/lengthOf(detour));
 
 function vehicle(path: Point[], ratio: number) {
   const lengths = path.slice(1).map(([x,y],i)=>Math.hypot(x-path[i][0],y-path[i][1]));
@@ -78,7 +80,7 @@ export function District({time, closed, backup, t}: {time:number; closed:boolean
     </g>
     {Array.from({length:110},(_,i)=><circle key={i} cx={(i*83+time*45)%640} cy={(i*97+time*80)%360}
       r={i%4===0?2:1.1} fill="#ebf6ff" opacity={0.25+(i%4)*.1}/>)}
-    <g transform={vehicle(path,Math.max(0,(time-1)/4))}>
+    <g transform={vehicle(path,Math.min(1,Math.max(0,(time-1)*60/duration(path))))}>
       <circle r="21" fill="#35d8a8" opacity=".22"/>
       <rect x="-14" y="-8" width="28" height="16" rx="4" fill="#a3ffdd" stroke="#072732" strokeWidth="2"/>
       <rect x="4" y="-5" width="5" height="10" rx="1" fill="#144a49"/>
@@ -93,13 +95,15 @@ export function Storm({t,next}:{t:Translate;next:()=>void}) {
   const [closed,setClosed]=useState(true);
   const [backup,setBackup]=useState(false);
   const hour=Math.floor(time);
+  const minutes=duration(closed?detour:direct);
+  const arrival=(9+Math.floor(minutes/60))+":"+String(minutes%60).padStart(2,"0");
   const stages=[
     t("Blizzard begins","Начало метели","Боран басталды"),
     closed?t("North bridge blocked","Северный мост закрыт","Солтүстік көпір жабық"):t("North bridge open","Северный мост открыт","Солтүстік көпір ашық"),
     t("District power failure","Район обесточен","Ауданда электр өшті"),
     backup?t("Backup heat online","Резервное тепло","Қосымша жылу іске қосылды"):t("Heating stops","Отопление отключилось","Жылу тоқтады"),
     backup?t("Shelter stays warm","Пункт обогрева в тепле","Пункт жылы"):t("Cold exposure reported","Люди на морозе","Адамдар аязда"),
-    t("Crew reaches shelter","Бригада на месте","Топ пунктке жетті"),
+    t("Crew at shelter","Бригада на месте","Топ пунктке жетті"),
   ];
   const notes=[
     t("A fictional crew is at the depot. Play the timeline or pick an hour.","Учебная бригада на базе. Запустите время или выберите час.","Оқу тобы базада. Уақытты бастаңыз немесе сағатты таңдаңыз."),
@@ -136,6 +140,7 @@ export function Storm({t,next}:{t:Translate;next:()=>void}) {
       </div>
       <div>
         <p className="mb-2 font-mono text-2xl text-ice-200">{pad(hour)}</p>
+        <p className="mb-2 text-sm text-ok">{t("Simulated arrival","Прибытие по модели","Үлгі бойынша жету")} · {arrival} · {minutes} min</p>
         <p className="mb-4 min-h-12 text-sm text-ink-muted" aria-live="polite">{notes[hour]}</p>
         {stages.map((stage,i)=>{
           const Icon=byHour[i];
@@ -151,7 +156,7 @@ export function Storm({t,next}:{t:Translate;next:()=>void}) {
       <span className="self-center text-ice-200">{t("Possible links","Возможные связи","Ықтимал байланыстар")} · {backup?0:Math.min(2,Math.max(0,hour-2))}</span>
     </div>
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-strong pt-4">
-      <p className="max-w-xl text-xs text-ink-muted">{t("Scripted exercise. Both routes end at 13:00. The map illustrates choices and does not predict travel time.","Учебный сценарий. Оба маршрута завершаются в 13:00. Карта иллюстрирует выбор без прогноза времени в пути.","Оқу сценарийі. Екі бағыт та 13:00-де аяқталады. Карта жол уақытын болжамайды.")}</p>
+      <p className="max-w-xl text-xs text-ink-muted">{t("Fictional exercise. The van leaves at 09:00. Travel time scales with the drawn route at a fixed speed.","Учения. Выезд в 09:00. Время зависит от длины пути на схеме при постоянной скорости.","Оқу сценарийі. Көлік 09:00-де шығады. Жылдамдық тұрақты, уақыт сызбадағы жол ұзындығына байланысты.")}</p>
       <button className="flex min-h-11 items-center gap-2 rounded-lg border border-line-strong px-3 text-sm text-ice-200" onClick={next}>{t("Try the challenge","Перейти к игре","Сынақты бастау")}<ArrowRight size={16}/></button>
     </div>
   </div>;

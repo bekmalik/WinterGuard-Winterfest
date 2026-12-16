@@ -114,6 +114,7 @@ function Session({mode,t,lang,restart}: Props & {restart:()=>void}) {
         <div className="grid gap-2">
           <button className={primary} onClick={()=>start(true)}>{t("Plan the next 60 seconds","Начать раунд на 60 секунд","60 секундтық кезеңді бастау")} <ArrowRight size={17}/></button>
           <button className={secondary} onClick={()=>start(false)}>{t("Practice without a timer","Тренировка без таймера","Уақытсыз жаттығу")}</button>
+          <a className="text-center text-sm text-ice-200 underline" href={"/demo?step=6&lang="+lang}>{t("The Seventh Call · compare live maps","Седьмая заявка · сравнить карты","Жетінші шақырту · карталарды салыстыру")}</a>
         </div>
       </div>
     </div>
